@@ -1,6 +1,47 @@
+enum Kind {
+    King,
+    Queen,
+    Rook,
+    Bishop,
+    Knight,
+    Pawn,
+}
+
+enum Color {
+    White,
+    Black,
+}
+
+struct Piece {
+    kind: Kind,
+    color: Color,
+}
+
+impl Piece {
+    fn char_display(&self) -> char {
+        let mut letter = match self.kind {
+            Kind::King => 'K',
+            Kind::Queen => 'Q',
+            Kind::Rook => 'R',
+            Kind::Bishop => 'B',
+            Kind::Knight => 'N',
+            Kind::Pawn => 'P'
+        };
+        if let Color::Black = self.color {
+            letter = letter.to_ascii_lowercase();
+        }
+        letter
+    }
+}
+
 fn main() {
-    println!("Chess time!");
-    print_board();
+    let king = Piece {
+        kind: Kind::King,
+        color: Color::Black,
+    };
+    println!("{}", king.char_display());
+    // println!("Chess time!");
+    // print_board();
 }
 
 fn print_board() {

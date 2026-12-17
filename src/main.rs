@@ -43,6 +43,12 @@ struct Square {
     file: usize,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Move {
+    from: Square,
+    to: Square,
+}
+
 struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
@@ -60,6 +66,19 @@ impl Board {
 
     fn get(&self, square: Square) -> Option<Piece> {
         self.squares[square.rank][square.file]
+    }
+
+    fn clear(&mut self, square: Square) {
+        self.squares[square.rank][square.file] = None;
+    }
+
+    fn apply_move(&mut self, mv: Move) -> Result<(), &str>{
+        let Some(piece) = self.get(mv.from) else {
+            return Err("From square is empty");
+        };
+        self.clear(mv.from);
+        self.set(mv.to, piece);
+        Ok(())
     }
 }
 
@@ -80,6 +99,10 @@ fn main() {
     board.set(Square{rank: 0, file: 0}, pawn);
     board.set(Square{rank: 2, file: 4}, king);
     board.set(Square{rank: 7, file: 7}, rook);
+    print_board(&board);
+    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 2 } };
+    let res = board.apply_move(mv);
+    if let Err(e) = res {println!("{e}");};
     print_board(&board);
 }
 

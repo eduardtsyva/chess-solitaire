@@ -41,26 +41,41 @@ struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
 
+impl Board {
+    fn new() -> Self {
+        Board {
+            squares: [[None; 8]; 8],
+        }
+    }
+
+    fn set(&mut self, rank: usize, file: usize, piece: Piece) {
+        self.squares[rank][file] = Some(piece);
+    }
+
+    fn get(&self, rank: usize, file: usize) -> Option<Piece> {
+        self.squares[rank][file]
+    }
+}
+
 fn main() {
     let king = Piece {
         kind: Kind::King,
         color: Color::Black,
     };
-    println!("{}", king.char_display());
-    let board = Board {
-        squares: [[Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None],
-        [Some(king), None, None, None, None, None, None, None]
-        ],
+    let pawn = Piece {
+        kind: Kind::Pawn,
+        color: Color::White,
     };
+    let rook = Piece {
+        kind: Kind::Rook,
+        color: Color::White,
+    };
+    println!("{}", king.char_display());
+    let mut board = Board::new();
+    board.set(1, 1, pawn);
+    board.set(2, 4, king);
+    board.set(7, 7, rook);
     print_board(&board);
-    // println!("Chess time!");
-    // print_board();
 }
 
 fn print_board(board: &Board) {
@@ -72,7 +87,7 @@ fn print_board(board: &Board) {
     for i in (1..9).rev() {
         print!("{i}");
         for j in 0..8 {
-            print!("{}", match board.squares[i - 1][j] {
+            print!("{}", match board.get(i - 1, j) {
                 Some(piece) => piece.char_display(),
                 None => '.',
             });

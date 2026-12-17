@@ -37,6 +37,12 @@ impl Piece {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Square {
+    rank: usize,
+    file: usize,
+}
+
 struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
@@ -48,12 +54,12 @@ impl Board {
         }
     }
 
-    fn set(&mut self, rank: usize, file: usize, piece: Piece) {
-        self.squares[rank][file] = Some(piece);
+    fn set(&mut self, square: Square, piece: Piece) {
+        self.squares[square.rank][square.file] = Some(piece);
     }
 
-    fn get(&self, rank: usize, file: usize) -> Option<Piece> {
-        self.squares[rank][file]
+    fn get(&self, square: Square) -> Option<Piece> {
+        self.squares[square.rank][square.file]
     }
 }
 
@@ -70,11 +76,10 @@ fn main() {
         kind: Kind::Rook,
         color: Color::White,
     };
-    println!("{}", king.char_display());
     let mut board = Board::new();
-    board.set(1, 1, pawn);
-    board.set(2, 4, king);
-    board.set(7, 7, rook);
+    board.set(Square{rank: 0, file: 0}, pawn);
+    board.set(Square{rank: 2, file: 4}, king);
+    board.set(Square{rank: 7, file: 7}, rook);
     print_board(&board);
 }
 
@@ -87,7 +92,7 @@ fn print_board(board: &Board) {
     for i in (1..9).rev() {
         print!("{i}");
         for j in 0..8 {
-            print!("{}", match board.get(i - 1, j) {
+            print!("{}", match board.get(Square{rank: i - 1, file: j}) {
                 Some(piece) => piece.char_display(),
                 None => '.',
             });

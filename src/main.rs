@@ -1,3 +1,4 @@
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum Kind {
     King,
     Queen,
@@ -7,11 +8,13 @@ enum Kind {
     Pawn,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
 enum Color {
     White,
     Black,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq)]
 struct Piece {
     kind: Kind,
     color: Color,
@@ -19,7 +22,7 @@ struct Piece {
 
 impl Piece {
     fn char_display(&self) -> char {
-        let mut letter = match self.kind {
+        let letter = match self.kind {
             Kind::King => 'K',
             Kind::Queen => 'Q',
             Kind::Rook => 'R',
@@ -27,10 +30,10 @@ impl Piece {
             Kind::Knight => 'N',
             Kind::Pawn => 'P'
         };
-        if let Color::Black = self.color {
-            letter = letter.to_ascii_lowercase();
+        match self.color {
+            Color::White => letter.to_ascii_uppercase(),
+            Color::Black => letter.to_ascii_lowercase(),
         }
-        letter
     }
 }
 

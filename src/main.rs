@@ -184,133 +184,85 @@ mod tests {
         board
     }
 
+    fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
+        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+    }
+
     #[test]
     fn legal_knight_move_0_0_1_2() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 0, file: 0 },
-            to: Square { rank: 1, file: 2 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(0, 0, 1, 2)), true);
     }
 
     #[test]
     fn legal_knight_move_0_0_2_1() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 0, file: 0 },
-            to: Square { rank: 2, file: 1 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(0, 0, 2, 1)), true);
     }
 
     #[test]
     fn illegal_knight_move_0_0_2_2() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 0, file: 0 },
-            to: Square { rank: 2, file: 2 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(0, 0, 2, 2)), false);
     }
 
     #[test]
     fn illegal_knight_move_0_0_1_1() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 0, file: 0 },
-            to: Square { rank: 1, file: 1 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(0, 0, 1, 1)), false);
     }
 
     #[test]
-    fn illegal_knight_move_7_7_8_9() {
+    fn illegal_knight_move_out_of_board() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 7, file: 7 },
-            to: Square { rank: 8, file: 9 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(7, 7, 8, 9)), false);
     }
 
     #[test]
     fn legal_knight_move_7_7_6_5() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 7, file: 7 },
-            to: Square { rank: 6, file: 5 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(7, 7, 6, 5)), true);
     }
 
     #[test]
     fn legal_knight_move_7_7_5_6() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 7, file: 7 },
-            to: Square { rank: 5, file: 6 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(7, 7, 5, 6)), true);
     }
 
     #[test]
-    fn legal_rook_move_2_2_2_3() {
+    fn legal_rook_file_move() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 2, file: 3 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(2, 2, 2, 3)), true);
     }
 
     #[test]
-    fn legal_rook_move_2_2_3_2() {
+    fn legal_rook_rank_move() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 3, file: 2 },
-        };
-        assert_eq!(board.is_legal_move(mv), true);
+        assert_eq!(board.is_legal_move(mv(2, 2, 3, 2)), true);
     }
 
     #[test]
     fn illegal_rook_move_2_2_3_3() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 3, file: 3 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(2, 2, 3, 3)), false);
     }
 
     #[test]
-    fn illegal_rook_move_2_2_2_2() {
+    fn illegal_rook_move_self_move() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 2, file: 2 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(2, 2, 2, 2)), false);
     }
 
     #[test]
-    fn illegal_rook_move_2_2_2_7() {
+    fn illegal_rook_move_blocked_file() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 2, file: 7 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(2, 2, 2, 7)), false);
     }
 
     #[test]
-    fn illegal_rook_move_2_2_7_2() {
+    fn illegal_rook_move_blocked_rank() {
         let board = setup();
-        let mv = Move {
-            from: Square { rank: 2, file: 2 },
-            to: Square { rank: 7, file: 2 },
-        };
-        assert_eq!(board.is_legal_move(mv), false);
+        assert_eq!(board.is_legal_move(mv(2, 2, 7, 2)), false);
     }
 }

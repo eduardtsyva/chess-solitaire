@@ -190,6 +190,20 @@ mod tests {
         board
     }
 
+    fn bishop_setup() -> Board {
+        let bishop = Piece {
+            kind: Kind::Bishop,
+            color: Color::White,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 3, file: 3 }, bishop);
+        board.set(Square { rank: 5, file: 5 }, bishop);
+        board.set(Square { rank: 1, file: 1 }, bishop);
+        board.set(Square { rank: 1, file: 5 }, bishop);
+        board.set(Square { rank: 5, file: 1 }, bishop);
+        board
+    }
+
     fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
         Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
     }
@@ -300,5 +314,77 @@ mod tests {
     fn legal_rook_move_left_with_capture() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(5, 2, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_left() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_right() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_left() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_right() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_left_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 1)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_right_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 5)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_left_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_right_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 1, 5)), true);
+    }
+
+    #[test]
+    fn illegal_bishop_move_up_left_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 6, 0)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_up_right_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 6, 6)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_down_left_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 0, 0)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_down_right_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 0, 6)), false);
     }
 }

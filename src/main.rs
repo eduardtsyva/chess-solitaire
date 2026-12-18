@@ -427,4 +427,162 @@ mod tests {
         let board = bishop_setup();
         assert_eq!(board.is_legal_move(mv(3, 3, 9, 9)), false);
     }
+
+    #[test]
+    fn legal_queen_move_up() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 1, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 5)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 5)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 1, 5)), true);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 6, 3)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 0, 3)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 6, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 6, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 0, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 0, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_knight_move() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 5)), false);
+    }
+
+    #[test]
+    fn illegal_queen_self_move() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
+    }
+
+    
 }

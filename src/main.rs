@@ -172,8 +172,15 @@ mod tests {
             kind: Kind::Knight,
             color: Color::White,
         };
+        let rook = Piece {
+            kind: Kind::Rook,
+            color: Color::White,
+        };
         board.set(Square { rank: 0, file: 0 }, knight);
         board.set(Square { rank: 7, file: 7 }, knight);
+        board.set(Square { rank: 2, file: 2 }, rook);
+        board.set(Square { rank: 2, file: 6 }, rook);
+        board.set(Square { rank: 5, file: 2 }, rook);
         board
     }
 
@@ -245,5 +252,65 @@ mod tests {
             to: Square { rank: 5, file: 6 },
         };
         assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn legal_rook_move_2_2_2_3() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 2, file: 3 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn legal_rook_move_2_2_3_2() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 3, file: 2 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn illegal_rook_move_2_2_3_3() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 3, file: 3 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_2_2_2_2() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 2, file: 2 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_2_2_2_7() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 2, file: 7 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_2_2_7_2() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 2, file: 2 },
+            to: Square { rank: 7, file: 2 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
     }
 }

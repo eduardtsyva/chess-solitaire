@@ -255,14 +255,44 @@ mod tests {
     }
 
     #[test]
-    fn illegal_rook_move_blocked_file() {
+    fn illegal_rook_move_blocked_file_up() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 2, 7)), false);
     }
 
     #[test]
-    fn illegal_rook_move_blocked_rank() {
+    fn illegal_rook_move_blocked_rank_right() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 7, 2)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_rank_left() {
+        let board = setup();
+        assert_eq!(board.is_legal_move(mv(5, 2, 0, 2)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_file_down() {
+        let board = setup();
+        assert_eq!(board.is_legal_move(mv(2, 6, 2, 0)), false);
+    }
+
+    #[test]
+    fn legal_rook_move_down() {
+        let board = setup();
+        assert_eq!(board.is_legal_move(mv(2, 2, 2, 0)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_left() {
+        let board = setup();
+        assert_eq!(board.is_legal_move(mv(2, 2, 0, 2)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_left_with_capture() {
+        let board = setup();
+        assert_eq!(board.is_legal_move(mv(5, 2, 2, 2)), true);
     }
 }

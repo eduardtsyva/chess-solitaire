@@ -81,6 +81,34 @@ impl Board {
         Ok(())
     }
 
+    fn is_legal_rook_move(&self, mv: Move) -> bool {
+        if mv.to.rank != mv.from.rank && mv.to.file != mv.from.file {
+            return false;
+        }
+        if mv.to.rank == mv.from.rank && mv.to.file == mv.from.file {
+            return false;
+        }
+        if mv.to.rank == mv.from.rank {
+            let start = std::cmp::min(mv.from.file, mv.to.file);
+            let finish = std::cmp::max(mv.from.file, mv.to.file);
+            for i in start + 1..finish {
+                let None = self.get(Square { rank: mv.to.rank, file: i }) else {
+                    return false;
+                };
+            }
+        }
+        if mv.to.file == mv.from.file {
+            let start = std::cmp::min(mv.from.rank, mv.to.rank);
+            let finish = std::cmp::max(mv.from.rank, mv.to.rank);
+            for i in start + 1..finish {
+                let None = self.get(Square { rank: i, file: mv.from.file }) else {
+                    return false;
+                };
+            }
+        }
+        true
+    }
+
     fn is_legal_move(&self, mv: Move) -> bool {
         if mv.to.rank > 7 || mv.to.file > 7 {
             return false;
@@ -101,6 +129,7 @@ impl Board {
                     _ => false,
                 }
             },
+            Kind::Rook => self.is_legal_rook_move(mv),
             _ => false,
         }
     }

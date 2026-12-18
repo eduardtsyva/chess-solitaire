@@ -82,18 +82,8 @@ impl Board {
     }
 
     fn is_path_clear(&self, mv: Move) -> bool {
-        let mut rank_step: i32 = 1;
-        if mv.from.rank == mv.to.rank {
-            rank_step = 0;
-        } else if mv.from.rank > mv.to.rank {
-            rank_step = -1;
-        }
-        let mut file_step: i32 = 1;
-        if mv.from.file == mv.to.file {
-            file_step = 0;
-        } else if mv.from.file > mv.to.file {
-            file_step = -1;
-        }
+        let rank_step: i32 = (mv.to.rank as i32 - mv.from.rank as i32).signum();
+        let file_step: i32 = (mv.to.file as i32 - mv.from.file as i32).signum();
         let diff: i32 = std::cmp::max(mv.from.rank.abs_diff(mv.to.rank), mv.from.file.abs_diff(mv.to.file)) as i32;
         for i in 1..diff {
             if self.get(Square { rank: (mv.from.rank as i32 + i * rank_step) as usize, file: (mv.from.file as i32 + i * file_step) as usize }).is_some() {
@@ -253,13 +243,13 @@ mod tests {
     }
 
     #[test]
-    fn legal_rook_move_up() {
+    fn legal_rook_move_right() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 2, 3)), true);
     }
 
     #[test]
-    fn legal_rook_move_right() {
+    fn legal_rook_move_up() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 3, 2)), true);
     }
@@ -277,43 +267,43 @@ mod tests {
     }
 
     #[test]
-    fn illegal_rook_move_blocked_file_up() {
+    fn illegal_rook_move_blocked_right() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 2, 7)), false);
     }
 
     #[test]
-    fn illegal_rook_move_blocked_rank_right() {
+    fn illegal_rook_move_blocked_up() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 7, 2)), false);
     }
 
     #[test]
-    fn illegal_rook_move_blocked_rank_left() {
+    fn illegal_rook_move_blocked_down() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(5, 2, 0, 2)), false);
     }
 
     #[test]
-    fn illegal_rook_move_blocked_file_down() {
+    fn illegal_rook_move_blocked_left() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 6, 2, 0)), false);
     }
 
     #[test]
-    fn legal_rook_move_down() {
+    fn legal_rook_move_left() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 2, 0)), true);
     }
 
     #[test]
-    fn legal_rook_move_left() {
+    fn legal_rook_move_down() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 0, 2)), true);
     }
 
     #[test]
-    fn legal_rook_move_left_with_capture() {
+    fn legal_rook_move_down_with_capture() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(5, 2, 2, 2)), true);
     }

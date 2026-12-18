@@ -93,6 +93,20 @@ impl Board {
         true
     }
 
+    fn is_legal_rook_move(&self, mv: Move) -> bool {
+        if mv.to.rank != mv.from.rank && mv.to.file != mv.from.file {
+            return false;
+        }
+        self.is_path_clear(mv)
+    }
+
+    fn is_legal_bishop_move(&self, mv: Move, rank_diff: usize, file_diff: usize) -> bool {
+        if rank_diff == file_diff {
+            return self.is_path_clear(mv);
+        }
+        false
+    }
+
     fn is_legal_move(&self, mv: Move) -> bool {
         if mv.to.rank > 7 || mv.to.file > 7 {
             return false;
@@ -106,28 +120,20 @@ impl Board {
         let Some(piece) = self.get(mv.from) else {
             return false;
         };
+        let rank_diff = mv.from.rank.abs_diff(mv.to.rank);
+        let file_diff = mv.from.file.abs_diff(mv.to.file);
         match piece.kind {
             Kind::Knight => {
-                let rank_diff = mv.from.rank.abs_diff(mv.to.rank);
-                let file_diff = mv.from.file.abs_diff(mv.to.file);
                 match (rank_diff, file_diff) {
                     (2, 1) => true,
                     (1, 2) => true,
                     _ => false,
                 }
             },
-            Kind::Rook => {
-                if mv.to.rank != mv.from.rank && mv.to.file != mv.from.file {
-                    return false;
-                }
-                self.is_path_clear(mv)
-            },
-            Kind::Bishop => {
-                if mv.from.rank.abs_diff(mv.to.rank) == mv.from.file.abs_diff(mv.to.file) {
-                    return self.is_path_clear(mv);
-                }
-                false
-            },
+            Kind::Rook => self.is_legal_rook_move(mv),
+            Kind::Bishop => self.is_legal_bishop_move(mv, rank_diff, file_diff),
+            Kind::Queen => self.is_legal_bishop_move(mv, rank_diff, file_diff) || self.is_legal_rook_move(mv),
+            Kind::King => rank_diff <= 1 && file_diff <= 1,
             _ => false,
         }
     }

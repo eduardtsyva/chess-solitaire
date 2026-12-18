@@ -81,6 +81,26 @@ impl Board {
         Ok(())
     }
 
+    fn is_path_clear(&self, mv: Move) -> bool {
+        let start_rank = std::cmp::min(mv.from.rank, mv.to.rank);
+        let start_file = std::cmp::min(mv.from.file, mv.to.file);
+        let mut rank_step: usize = 1;
+        if mv.from.rank == mv.to.rank {
+            rank_step = 0;
+        }
+        let mut file_step: usize = 1;
+        if mv.from.file == mv.to.file {
+            file_step = 0;
+        }
+        let diff = std::cmp::max(mv.from.rank.abs_diff(mv.to.rank), mv.from.file.abs_diff(mv.to.file));
+        for i in 1..diff {
+            if self.get(Square { rank: start_rank + i * rank_step, file: start_file + i * file_step }).is_some() {
+                return false;
+            }
+        }
+        true
+    }
+
     fn is_legal_rook_move(&self, mv: Move) -> bool {
         if mv.to.rank != mv.from.rank && mv.to.file != mv.from.file {
             return false;
@@ -231,13 +251,13 @@ mod tests {
     }
 
     #[test]
-    fn legal_rook_file_move() {
+    fn legal_rook_move_up() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 2, 3)), true);
     }
 
     #[test]
-    fn legal_rook_rank_move() {
+    fn legal_rook_move_right() {
         let board = setup();
         assert_eq!(board.is_legal_move(mv(2, 2, 3, 2)), true);
     }

@@ -202,6 +202,24 @@ mod tests {
         board
     }
 
+    fn queen_setup() -> Board {
+        let queen = Piece {
+            kind: Kind::Queen,
+            color: Color::White,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 3, file: 3 }, queen);
+        board.set(Square { rank: 5, file: 5 }, queen);
+        board.set(Square { rank: 1, file: 1 }, queen);
+        board.set(Square { rank: 1, file: 5 }, queen);
+        board.set(Square { rank: 5, file: 1 }, queen);
+        board.set(Square { rank: 3, file: 5 }, queen);
+        board.set(Square { rank: 3, file: 1 }, queen);
+        board.set(Square { rank: 5, file: 3 }, queen);
+        board.set(Square { rank: 1, file: 3 }, queen);
+        board
+    }
+
     fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
         Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
     }
@@ -390,5 +408,23 @@ mod tests {
     fn illegal_bishop_self_move() {
         let board = bishop_setup();
         assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_rook_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 3)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_knight_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 5, 4)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_out_of_board_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 9, 9)), false);
     }
 }

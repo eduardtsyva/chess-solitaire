@@ -110,6 +110,9 @@ impl Board {
         if mv.from.rank > 7 || mv.from.file > 7 {
             return false;
         }
+        if mv.from.rank == mv.to.rank && mv.from.file == mv.to.file {
+            return false;
+        }
         let Some(piece) = self.get(mv.from) else {
             return false;
         };
@@ -125,9 +128,6 @@ impl Board {
             },
             Kind::Rook => {
                 if mv.to.rank != mv.from.rank && mv.to.file != mv.from.file {
-                    return false;
-                }
-                if mv.to.rank == mv.from.rank && mv.to.file == mv.from.file {
                     return false;
                 }
                 self.is_path_clear(mv)
@@ -388,5 +388,11 @@ mod tests {
     fn illegal_bishop_move_down_right_blocked() {
         let board = bishop_setup();
         assert_eq!(board.is_legal_move(mv(3, 3, 0, 6)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_self_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
     }
 }

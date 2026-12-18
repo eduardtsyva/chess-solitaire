@@ -101,10 +101,7 @@ impl Board {
     }
 
     fn is_legal_bishop_move(&self, mv: Move, rank_diff: usize, file_diff: usize) -> bool {
-        if rank_diff == file_diff {
-            return self.is_path_clear(mv);
-        }
-        false
+        rank_diff == file_diff && self.is_path_clear(mv)
     }
 
     fn is_legal_move(&self, mv: Move) -> bool {
@@ -217,6 +214,16 @@ mod tests {
         board.set(Square { rank: 3, file: 1 }, queen);
         board.set(Square { rank: 5, file: 3 }, queen);
         board.set(Square { rank: 1, file: 3 }, queen);
+        board
+    }
+
+    fn king_setup() -> Board {
+        let king = Piece {
+            kind: Kind::King,
+            color: Color::White,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 2, file: 0 }, king);
         board
     }
 
@@ -584,5 +591,45 @@ mod tests {
         assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
     }
 
-    
+    #[test]
+    fn legal_king_move_diagonal() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_king_move_horizontal() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 2, 1)), true);
+    }
+
+    #[test]
+    fn legal_king_move_vertical() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 3, 0)), true);
+    }
+
+    #[test]
+    fn illegal_king_move_horizontal() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 2, 2)), false);
+    }
+
+    #[test]
+    fn illegal_king_move_vertical() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 4, 0)), false);
+    }
+
+    #[test]
+    fn illegal_king_move_diagonal() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 4, 4)), false);
+    }
+
+    #[test]
+    fn illegal_king_self_move() {
+        let board = king_setup();
+        assert_eq!(board.is_legal_move(mv(2, 0, 2, 0)), false);
+    }
 }

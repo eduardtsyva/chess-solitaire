@@ -82,19 +82,21 @@ impl Board {
     }
 
     fn is_path_clear(&self, mv: Move) -> bool {
-        let start_rank = std::cmp::min(mv.from.rank, mv.to.rank);
-        let start_file = std::cmp::min(mv.from.file, mv.to.file);
-        let mut rank_step: usize = 1;
+        let mut rank_step: i32 = 1;
         if mv.from.rank == mv.to.rank {
             rank_step = 0;
+        } else if mv.from.rank > mv.to.rank {
+            rank_step = -1;
         }
-        let mut file_step: usize = 1;
+        let mut file_step: i32 = 1;
         if mv.from.file == mv.to.file {
             file_step = 0;
+        } else if mv.from.file > mv.to.file {
+            file_step = -1;
         }
-        let diff = std::cmp::max(mv.from.rank.abs_diff(mv.to.rank), mv.from.file.abs_diff(mv.to.file));
+        let diff: i32 = std::cmp::max(mv.from.rank.abs_diff(mv.to.rank), mv.from.file.abs_diff(mv.to.file)) as i32;
         for i in 1..diff {
-            if self.get(Square { rank: start_rank + i * rank_step, file: start_file + i * file_step }).is_some() {
+            if self.get(Square { rank: (mv.from.rank as i32 + i * rank_step) as usize, file: (mv.from.file as i32 + i * file_step) as usize }).is_some() {
                 return false;
             }
         }

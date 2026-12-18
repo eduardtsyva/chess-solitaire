@@ -107,44 +107,7 @@ impl Board {
 }
 
 fn main() {
-    let king = Piece {
-        kind: Kind::King,
-        color: Color::Black,
-    };
-    let pawn = Piece {
-        kind: Kind::Pawn,
-        color: Color::White,
-    };
-    let rook = Piece {
-        kind: Kind::Rook,
-        color: Color::White,
-    };
-    let knight = Piece {
-        kind: Kind::Knight,
-        color: Color::White,
-    };
-    let mut board = Board::new();
-    // board.set(Square{rank: 0, file: 0}, pawn);
-    // board.set(Square{rank: 2, file: 4}, king);
-    // board.set(Square{rank: 7, file: 7}, rook);
-    board.set(Square{rank: 0, file: 0}, knight);
-    print_board(&board);
-    // let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 2 } };
-    // let res = board.apply_move(mv);
-    // if let Err(e) = res {println!("{e}");};
-    print_board(&board);
-    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 1, file: 2 } };
-    println!("{}", board.is_legal_move(mv));
-    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 1 } };
-    println!("{}", board.is_legal_move(mv));
-    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 2 } };
-    println!("{}", board.is_legal_move(mv));
-    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 7, file: 7 } };
-    println!("{}", board.is_legal_move(mv));
-    let res = board.apply_move(mv);
-    if let Err(e) = res {println!("{e}");};
-    let mv = Move { from: Square { rank: 8, file: 7 }, to: Square { rank: 8, file: 9 } };
-    println!("{}", board.is_legal_move(mv));
+    
 }
 
 fn print_board(board: &Board) {
@@ -168,4 +131,90 @@ fn print_board(board: &Board) {
         print!("{el}");
     }
     println!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn setup() -> Board {
+        let mut board = Board::new();
+        let knight = Piece {
+            kind: Kind::Knight,
+            color: Color::White,
+        };
+        board.set(Square { rank: 0, file: 0 }, knight);
+        board.set(Square { rank: 7, file: 7 }, knight);
+        board
+    }
+
+    #[test]
+    fn legal_knight_move_0_0_1_2() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 0, file: 0 },
+            to: Square { rank: 1, file: 2 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn legal_knight_move_0_0_2_1() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 0, file: 0 },
+            to: Square { rank: 2, file: 1 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn illegal_knight_move_0_0_2_2() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 0, file: 0 },
+            to: Square { rank: 2, file: 2 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn illegal_knight_move_0_0_1_1() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 0, file: 0 },
+            to: Square { rank: 1, file: 1 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn illegal_knight_move_7_7_8_9() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 7, file: 7 },
+            to: Square { rank: 8, file: 9 },
+        };
+        assert_eq!(board.is_legal_move(mv), false);
+    }
+
+    #[test]
+    fn legal_knight_move_7_7_6_5() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 7, file: 7 },
+            to: Square { rank: 6, file: 5 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
+
+    #[test]
+    fn legal_knight_move_7_7_5_6() {
+        let board = setup();
+        let mv = Move {
+            from: Square { rank: 7, file: 7 },
+            to: Square { rank: 5, file: 6 },
+        };
+        assert_eq!(board.is_legal_move(mv), true);
+    }
 }

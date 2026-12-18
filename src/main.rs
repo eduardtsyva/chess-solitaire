@@ -80,6 +80,30 @@ impl Board {
         self.set(mv.to, piece);
         Ok(())
     }
+
+    fn is_legal_move(&self, mv: Move) -> bool {
+        if mv.to.rank > 7 || mv.to.file > 7 {
+            return false;
+        }
+        if mv.from.rank > 7 || mv.from.file > 7 {
+            return false;
+        }
+        let Some(piece) = self.get(mv.from) else {
+            return false;
+        };
+        match piece.kind {
+            Kind::Knight => {
+                let rank_diff = mv.from.rank.abs_diff(mv.to.rank);
+                let file_diff = mv.from.file.abs_diff(mv.to.file);
+                match (rank_diff, file_diff) {
+                    (2, 1) => true,
+                    (1, 2) => true,
+                    _ => false,
+                }
+            },
+            _ => false,
+        }
+    }
 }
 
 fn main() {
@@ -95,15 +119,32 @@ fn main() {
         kind: Kind::Rook,
         color: Color::White,
     };
+    let knight = Piece {
+        kind: Kind::Knight,
+        color: Color::White,
+    };
     let mut board = Board::new();
-    board.set(Square{rank: 0, file: 0}, pawn);
-    board.set(Square{rank: 2, file: 4}, king);
-    board.set(Square{rank: 7, file: 7}, rook);
+    // board.set(Square{rank: 0, file: 0}, pawn);
+    // board.set(Square{rank: 2, file: 4}, king);
+    // board.set(Square{rank: 7, file: 7}, rook);
+    board.set(Square{rank: 0, file: 0}, knight);
     print_board(&board);
+    // let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 2 } };
+    // let res = board.apply_move(mv);
+    // if let Err(e) = res {println!("{e}");};
+    print_board(&board);
+    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 1, file: 2 } };
+    println!("{}", board.is_legal_move(mv));
+    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 1 } };
+    println!("{}", board.is_legal_move(mv));
     let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 2, file: 2 } };
+    println!("{}", board.is_legal_move(mv));
+    let mv = Move { from: Square { rank: 0, file: 0 }, to: Square { rank: 7, file: 7 } };
+    println!("{}", board.is_legal_move(mv));
     let res = board.apply_move(mv);
     if let Err(e) = res {println!("{e}");};
-    print_board(&board);
+    let mv = Move { from: Square { rank: 8, file: 7 }, to: Square { rank: 8, file: 9 } };
+    println!("{}", board.is_legal_move(mv));
 }
 
 fn print_board(board: &Board) {

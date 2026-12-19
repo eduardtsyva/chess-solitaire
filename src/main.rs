@@ -104,7 +104,7 @@ impl Board {
         rank_diff == file_diff && self.is_path_clear(mv)
     }
 
-    fn is_legal_move(&self, mv: Move) -> bool {
+    fn is_legal_geometry(&self, mv: Move) -> bool {
         if mv.to.rank > 7 || mv.to.file > 7 {
             return false;
         }
@@ -139,6 +139,10 @@ impl Board {
                 mv.to.rank as i32 - mv.from.rank as i32 == direction && file_diff == 1
             },
         }
+    }
+
+    fn is_legal_capture(&self, mv: Move) -> bool {
+        self.is_legal_geometry(mv) && self.get(mv.to).is_some()
     }
 }
 
@@ -250,450 +254,474 @@ mod tests {
     #[test]
     fn legal_knight_move_0_0_1_2() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(0, 0, 1, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 1, 2)), true);
     }
 
     #[test]
     fn legal_knight_move_0_0_2_1() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(0, 0, 2, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 2, 1)), true);
     }
 
     #[test]
     fn illegal_knight_move_0_0_2_2() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(0, 0, 2, 2)), false);
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 2, 2)), false);
     }
 
     #[test]
     fn illegal_knight_move_0_0_1_1() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(0, 0, 1, 1)), false);
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 1, 1)), false);
     }
 
     #[test]
     fn illegal_knight_move_out_of_board() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(7, 7, 8, 9)), false);
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 8, 9)), false);
     }
 
     #[test]
     fn legal_knight_move_7_7_6_5() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(7, 7, 6, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 6, 5)), true);
     }
 
     #[test]
     fn legal_knight_move_7_7_5_6() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(7, 7, 5, 6)), true);
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 5, 6)), true);
     }
 
     #[test]
     fn legal_rook_move_right() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 2, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 3)), true);
     }
 
     #[test]
     fn legal_rook_move_up() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 3, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 3, 2)), true);
     }
 
     #[test]
     fn illegal_rook_move_2_2_3_3() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 3, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 3, 3)), false);
     }
 
     #[test]
     fn illegal_rook_move_self_move() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 2, 2)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 2)), false);
     }
 
     #[test]
     fn illegal_rook_move_blocked_right() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 2, 7)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 7)), false);
     }
 
     #[test]
     fn illegal_rook_move_blocked_up() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 7, 2)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 7, 2)), false);
     }
 
     #[test]
     fn illegal_rook_move_blocked_down() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(5, 2, 0, 2)), false);
+        assert_eq!(board.is_legal_geometry(mv(5, 2, 0, 2)), false);
     }
 
     #[test]
     fn illegal_rook_move_blocked_left() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 6, 2, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 6, 2, 0)), false);
     }
 
     #[test]
     fn legal_rook_move_left() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 2, 0)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 0)), true);
     }
 
     #[test]
     fn legal_rook_move_down() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(2, 2, 0, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 0, 2)), true);
     }
 
     #[test]
     fn legal_rook_move_down_with_capture() {
         let board = setup();
-        assert_eq!(board.is_legal_move(mv(5, 2, 2, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(5, 2, 2, 2)), true);
     }
 
     #[test]
     fn legal_bishop_move_up_left() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
     }
 
     #[test]
     fn legal_bishop_move_up_right() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
     }
 
     #[test]
     fn legal_bishop_move_down_left() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 2)), true);
     }
 
     #[test]
     fn legal_bishop_move_down_right() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), true);
     }
 
     #[test]
     fn legal_bishop_move_up_left_with_capture() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 1)), true);
     }
 
     #[test]
     fn legal_bishop_move_up_right_with_capture() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 5)), true);
     }
 
     #[test]
     fn legal_bishop_move_down_left_with_capture() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 1, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 1)), true);
     }
 
     #[test]
     fn legal_bishop_move_down_right_with_capture() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 1, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 5)), true);
     }
 
     #[test]
     fn illegal_bishop_move_up_left_blocked() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 6, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 0)), false);
     }
 
     #[test]
     fn illegal_bishop_move_up_right_blocked() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 6, 6)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 6)), false);
     }
 
     #[test]
     fn illegal_bishop_move_down_left_blocked() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 0, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 0)), false);
     }
 
     #[test]
     fn illegal_bishop_move_down_right_blocked() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 0, 6)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 6)), false);
     }
 
     #[test]
     fn illegal_bishop_self_move() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 3)), false);
     }
 
     #[test]
     fn illegal_bishop_rook_move() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 3)), false);
     }
 
     #[test]
     fn illegal_bishop_knight_move() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 4)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 4)), false);
     }
 
     #[test]
     fn illegal_bishop_out_of_board_move() {
         let board = bishop_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 9, 9)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 9, 9)), false);
     }
 
     #[test]
     fn legal_queen_move_up() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 3)), true);
     }
 
     #[test]
     fn legal_queen_move_down() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 3)), true);
     }
 
     #[test]
     fn legal_queen_move_right() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 4)), true);
     }
 
     #[test]
     fn legal_queen_move_left() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 2)), true);
     }
 
     #[test]
     fn legal_queen_move_up_left() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
     }
 
     #[test]
     fn legal_queen_move_up_right() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
     }
 
     #[test]
     fn legal_queen_move_down_left() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 2)), true);
     }
 
     #[test]
     fn legal_queen_move_down_right() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), true);
     }
 
     #[test]
     fn legal_queen_move_up_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 3)), true);
     }
 
     #[test]
     fn legal_queen_move_down_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 1, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 3)), true);
     }
 
     #[test]
     fn legal_queen_move_right_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 5)), true);
     }
 
     #[test]
     fn legal_queen_move_left_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 1)), true);
     }
 
     #[test]
     fn legal_queen_move_up_left_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 1)), true);
     }
 
     #[test]
     fn legal_queen_move_up_right_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 5, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 5)), true);
     }
 
     #[test]
     fn legal_queen_move_down_left_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 1, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 1)), true);
     }
 
     #[test]
     fn legal_queen_move_down_right_capture() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 1, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 5)), true);
     }
 
     #[test]
     fn illegal_queen_move_up_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 6, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 3)), false);
     }
 
     #[test]
     fn illegal_queen_move_down_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 0, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 3)), false);
     }
 
     #[test]
     fn illegal_queen_move_left_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 0)), false);
     }
 
     #[test]
     fn illegal_queen_move_right_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 6)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 6)), false);
     }
 
     #[test]
     fn illegal_queen_move_up_left_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 6, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 0)), false);
     }
 
     #[test]
     fn illegal_queen_move_up_right_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 6, 6)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 6)), false);
     }
 
     #[test]
     fn illegal_queen_move_down_left_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 0, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 0)), false);
     }
 
     #[test]
     fn illegal_queen_move_down_right_blocked() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 0, 6)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 6)), false);
     }
 
     #[test]
     fn illegal_queen_knight_move() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 5)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 5)), false);
     }
 
     #[test]
     fn illegal_queen_self_move() {
         let board = queen_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 3, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 3)), false);
     }
 
     #[test]
     fn legal_king_move_diagonal() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 1, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 1, 1)), true);
     }
 
     #[test]
     fn legal_king_move_horizontal() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 2, 1)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 1)), true);
     }
 
     #[test]
     fn legal_king_move_vertical() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 3, 0)), true);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 3, 0)), true);
     }
 
     #[test]
     fn illegal_king_move_horizontal() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 2, 2)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 2)), false);
     }
 
     #[test]
     fn illegal_king_move_vertical() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 4, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 4, 0)), false);
     }
 
     #[test]
     fn illegal_king_move_diagonal() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 4, 4)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 4, 4)), false);
     }
 
     #[test]
     fn illegal_king_self_move() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(2, 0, 2, 0)), false);
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 0)), false);
     }
 
     #[test]
     fn legal_pawn_move_white_forward_right() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
     }
     
     #[test]
     fn legal_pawn_move_white_forward_left() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
     }
 
     #[test]
     fn legal_pawn_move_black_forward_right() { // From the pawns point of view
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(4, 4, 3, 3)), true);
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 3)), true);
     }
 
     #[test]
     fn legal_pawn_move_black_forward_left() { // From the pawns point of view
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(4, 4, 3, 5)), true);
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 5)), true);
     }
 
     #[test]
     fn illegal_pawn_move_white_forward() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 4, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 3)), false);
     }
 
     #[test]
     fn illegal_pawn_move_black_forward() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(4, 4, 3, 4)), false);
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 4)), false);
     }
 
     #[test]
     fn illegal_pawn_move_white_backward_move() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), false);
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), false);
     }
 
     #[test]
     fn illegal_pawn_move_black_backward_move() {
         let board = king_and_pawns_setup();
-        assert_eq!(board.is_legal_move(mv(4, 4, 5, 3)), false);
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 5, 3)), false);
+    }
+
+    #[test]
+    fn legal_capture_legal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 3, 3)), true);
+    }
+
+    #[test]
+    fn legal_capture_illegal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 2, 0)), false);
+    }
+
+    #[test]
+    fn illegal_capture_legal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 3, 5)), false);
+    }
+
+    #[test]
+    fn illegal_capture_illegal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 5, 3)), false);
     }
 }

@@ -1,3 +1,9 @@
+#[derive(Debug, PartialEq)]
+enum MoveError {
+    NotACapture,
+    IllegalMove,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Kind {
     King,
@@ -72,9 +78,27 @@ impl Board {
         self.squares[square.rank][square.file] = None;
     }
 
-    fn apply_move(&mut self, mv: Move) -> Result<(), &str>{
+    fn piece_count(&self) -> i32 {
+        let mut cnt = 0;
+        for i in 0..8 {
+            for j in 0..8 {
+                if self.get(Square { rank: i, file: j }).is_some() {
+                    cnt += 1;
+                }
+            }
+        }
+        cnt
+    }
+
+    fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
+        if !self.is_legal_geometry(mv) {
+            return Err(MoveError::IllegalMove);
+        }
+        if !self.is_legal_capture(mv) {
+            return Err(MoveError::NotACapture);
+        }
         let Some(piece) = self.get(mv.from) else {
-            return Err("From square is empty");
+            return Err(MoveError::IllegalMove);
         };
         self.clear(mv.from);
         self.set(mv.to, piece);
@@ -702,19 +726,25 @@ mod tests {
     }
 
     #[test]
+    fn illegal_pawn_move_white_2_left() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 1)), false);
+    }
+
+    #[test]
     fn legal_capture_legal_geometry() {
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_capture(mv(4, 4, 3, 3)), true);
     }
 
     #[test]
-    fn legal_capture_illegal_geometry() {
+    fn capture_rejected_when_geometry_wrong() {
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_capture(mv(4, 4, 2, 0)), false);
     }
 
     #[test]
-    fn illegal_capture_legal_geometry() {
+    fn capture_rejected_when_destination_empty() {
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_capture(mv(4, 4, 3, 5)), false);
     }

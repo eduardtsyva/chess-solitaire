@@ -131,7 +131,13 @@ impl Board {
             Kind::Bishop => self.is_legal_bishop_move(mv, rank_diff, file_diff),
             Kind::Queen => self.is_legal_bishop_move(mv, rank_diff, file_diff) || self.is_legal_rook_move(mv),
             Kind::King => rank_diff <= 1 && file_diff <= 1,
-            _ => false,
+            Kind::Pawn => {
+                let direction = match piece.color {
+                    Color::White => 1,
+                    Color::Black => -1,
+                };
+                mv.to.rank as i32 - mv.from.rank as i32 == direction && file_diff == 1
+            },
         }
     }
 }
@@ -217,13 +223,23 @@ mod tests {
         board
     }
 
-    fn king_setup() -> Board {
+    fn king_and_pawns_setup() -> Board {
         let king = Piece {
             kind: Kind::King,
             color: Color::White,
         };
+        let pawn_w = Piece {
+            kind: Kind::Pawn,
+            color: Color::White,
+        };
+        let pawn_b = Piece {
+            kind: Kind::Pawn,
+            color: Color::Black,
+        };
         let mut board = Board::new();
         board.set(Square { rank: 2, file: 0 }, king);
+        board.set(Square { rank: 3, file: 3 }, pawn_w);
+        board.set(Square { rank: 4, file: 4 }, pawn_b);
         board
     }
 
@@ -593,43 +609,91 @@ mod tests {
 
     #[test]
     fn legal_king_move_diagonal() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 1, 1)), true);
     }
 
     #[test]
     fn legal_king_move_horizontal() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 2, 1)), true);
     }
 
     #[test]
     fn legal_king_move_vertical() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 3, 0)), true);
     }
 
     #[test]
     fn illegal_king_move_horizontal() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 2, 2)), false);
     }
 
     #[test]
     fn illegal_king_move_vertical() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 4, 0)), false);
     }
 
     #[test]
     fn illegal_king_move_diagonal() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 4, 4)), false);
     }
 
     #[test]
     fn illegal_king_self_move() {
-        let board = king_setup();
+        let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_move(mv(2, 0, 2, 0)), false);
+    }
+
+    #[test]
+    fn legal_pawn_move_white_forward_right() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 4)), true);
+    }
+    
+    #[test]
+    fn legal_pawn_move_white_forward_left() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_pawn_move_black_forward_right() { // From the pawns point of view
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(4, 4, 3, 3)), true);
+    }
+
+    #[test]
+    fn legal_pawn_move_black_forward_left() { // From the pawns point of view
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(4, 4, 3, 5)), true);
+    }
+
+    #[test]
+    fn illegal_pawn_move_white_forward() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 4, 3)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_black_forward() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(4, 4, 3, 4)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_white_backward_move() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(3, 3, 2, 4)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_black_backward_move() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_move(mv(4, 4, 5, 3)), false);
     }
 }

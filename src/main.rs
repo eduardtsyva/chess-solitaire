@@ -866,4 +866,25 @@ mod tests {
         let game = Game {board: board,};
         assert_eq!(game.all_captures(), vec![mv(3, 3, 4, 4), mv(4, 4, 3, 3)]);
     }
+
+    #[test]
+    fn win_condition() {
+        let mut board = Board::new();
+        let king = Piece {kind: Kind::King, color: Color::Black};
+        board.set(Square { rank: 3, file: 2 }, king);
+        let game = Game {board: board,};
+        assert_eq!(game.win_check(), true);
+        assert_eq!(game.stuck_check(), false);
+    }
+
+    #[test]
+    fn stuck_condition() {
+        let mut board = Board::new();
+        let king = Piece {kind: Kind::King, color: Color::Black};
+        board.set(Square { rank: 3, file: 2 }, king);
+        board.set(Square { rank: 5, file: 5 }, king);
+        let game = Game {board: board,};
+        assert_eq!(game.win_check(), false);
+        assert_eq!(game.stuck_check(), true);
+    }
 }

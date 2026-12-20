@@ -107,7 +107,17 @@ impl Game {
     }
 
     fn is_stuck(&self) -> bool {
-        !self.is_won() && self.all_captures().is_empty()
+        self.board.piece_count() > 1 && self.all_captures().is_empty()
+    }
+
+    fn is_empty(&self) -> bool {
+        let mut empty = true;
+        for rank in 0..8 {
+            for file in 0..8 {
+                empty &= self.board.get(Square { rank: rank, file: file }).is_none();
+            }
+        }
+        empty
     }
 }
 
@@ -864,7 +874,12 @@ mod tests {
     fn all_captures_test() {
         let board = king_and_pawns_setup();
         let game = Game {board};
-        assert_eq!(game.all_captures(), vec![mv(3, 3, 4, 4), mv(4, 4, 3, 3)]);
+        assert_eq!(game.all_captures().len(), 2);
+        assert_eq!(game.all_captures().contains(&mv(3, 3, 4, 4)), true);
+        assert_eq!(game.all_captures().contains(&mv(4, 4, 3, 3)), true);
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), false);
+        assert_eq!(game.is_empty(), false);
     }
 
     #[test]
@@ -875,6 +890,7 @@ mod tests {
         let game = Game {board};
         assert_eq!(game.is_won(), true);
         assert_eq!(game.is_stuck(), false);
+        assert_eq!(game.is_empty(), false);
     }
 
     #[test]
@@ -886,5 +902,15 @@ mod tests {
         let game = Game {board};
         assert_eq!(game.is_won(), false);
         assert_eq!(game.is_stuck(), true);
+        assert_eq!(game.is_empty(), false);
+    }
+
+    #[test]
+    fn empty_board() {
+        let board = Board::new();
+        let game = Game {board};
+        assert_eq!(game.is_empty(), true);
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), false);
     }
 }

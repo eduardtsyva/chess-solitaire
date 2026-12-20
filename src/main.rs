@@ -4,6 +4,9 @@ use std::fmt;
 enum MoveError {
     NotACapture,
     IllegalMove,
+    StartOffBoard,
+    NoPiece,
+    EndOffBoard,
 }
 
 impl fmt::Display for MoveError {
@@ -11,6 +14,9 @@ impl fmt::Display for MoveError {
         match self {
             MoveError::IllegalMove => write!(f, "Not a valid move for this piece or off board move"),
             MoveError::NotACapture => write!(f, "Destination is empty"),
+            MoveError::StartOffBoard => write!(f, "Start is off the board"),
+            MoveError::NoPiece => write!(f, "No piece is present at the starting square"),
+            MoveError::EndOffBoard => write!(f, "Destination is off the board"),
         }
     }
 }
@@ -102,6 +108,9 @@ impl Board {
     }
 
     fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
+        if self.get(mv.from).is_none() {
+            return Err(MoveError::NoPiece);
+        }
         if !self.is_legal_geometry(mv) {
             return Err(MoveError::IllegalMove);
         }

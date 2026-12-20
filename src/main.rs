@@ -95,7 +95,7 @@ impl Board {
         self.squares[square.rank][square.file] = None;
     }
 
-    fn piece_count(&self) -> i32 {
+    fn piece_count(&self) -> usize {
         let mut cnt = 0;
         for i in 0..8 {
             for j in 0..8 {
@@ -114,18 +114,15 @@ impl Board {
         if mv.to.rank > 7 || mv.to.file > 7 {
             return Err(MoveError::EndOffBoard);
         }
-        if self.get(mv.from).is_none() {
+        let Some(piece) = self.get(mv.from) else {
             return Err(MoveError::NoPiece);
-        }
+        };
         if !self.is_legal_geometry(mv) {
             return Err(MoveError::IllegalMove);
         }
-        if !self.is_legal_capture(mv) {
+        if self.get(mv.to).is_none() {
             return Err(MoveError::NotACapture);
         }
-        let Some(piece) = self.get(mv.from) else {
-            return Err(MoveError::IllegalMove);
-        };
         self.clear(mv.from);
         self.set(mv.to, piece);
         Ok(())
@@ -808,5 +805,23 @@ mod tests {
         assert_eq!(board.get(Square { rank: 4, file: 4 }).is_some(), false);
         let Some(piece) = board.get(Square { rank: 3, file: 3 }) else {panic!("No square at destination")};
         assert_eq!(piece.color == Color::Black, true);
+    }
+
+    #[test]
+    fn apply_move_empty_starting_square() {
+        let mut board = Board::new();
+        assert_eq!(board.apply_move(mv(2, 3, 4, 4)), Err(MoveError::NoPiece));
+    }
+
+    #[test]
+    fn apply_move_off_board_start() {
+        let mut board = Board::new();
+        assert_eq!(board.apply_move(mv(9, 10, 3, 3)), Err(MoveError::StartOffBoard));
+    }
+
+    #[test]
+    fn apply_move_off_board_destination() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.apply_move(mv(3, 3, 9, 7)), Err(MoveError::EndOffBoard));
     }
 }

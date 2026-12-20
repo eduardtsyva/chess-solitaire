@@ -12,7 +12,7 @@ enum MoveError {
 impl fmt::Display for MoveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            MoveError::IllegalMove => write!(f, "Not a valid move for this piece or off board move"),
+            MoveError::IllegalMove => write!(f, "Not a valid move for this piece"),
             MoveError::NotACapture => write!(f, "Destination is empty"),
             MoveError::StartOffBoard => write!(f, "Start is off the board"),
             MoveError::NoPiece => write!(f, "No piece is present at the starting square"),
@@ -108,6 +108,12 @@ impl Board {
     }
 
     fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
+        if mv.from.rank > 7 || mv.from.file > 7 {
+            return Err(MoveError::StartOffBoard);
+        }
+        if mv.to.rank > 7 || mv.to.file > 7 {
+            return Err(MoveError::EndOffBoard);
+        }
         if self.get(mv.from).is_none() {
             return Err(MoveError::NoPiece);
         }

@@ -76,6 +76,33 @@ struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
 
+struct Game {
+    board: Board,
+}
+
+impl Game {
+    fn all_captures(&self) -> Vec<Move> {
+        let mut legal_captures: Vec<Move> = Vec::new();
+        let mut pieces_locations: Vec<Square> = Vec::new();
+        for i in 0..8 {
+            for j in 0..8 {
+                if let Some(_piece) = self.board.get(Square { rank: i, file: j }) {
+                    pieces_locations.push(Square { rank: i, file: j });
+                }
+            }
+        }
+        for i in &pieces_locations {
+            for j in &pieces_locations {
+                let mv: Move = Move { from: *i, to: *j };
+                if self.board.is_legal_capture(mv) {
+                    legal_captures.push(mv);
+                }
+            }
+        }
+        legal_captures
+    }
+}
+
 impl Board {
     fn new() -> Self {
         Board {

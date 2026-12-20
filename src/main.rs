@@ -1,7 +1,18 @@
+use std::fmt;
+
 #[derive(Debug, PartialEq)]
 enum MoveError {
     NotACapture,
     IllegalMove,
+}
+
+impl fmt::Display for MoveError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            MoveError::IllegalMove => write!(f, "Not a valid move for this piece or off board move"),
+            MoveError::NotACapture => write!(f, "Destination is empty"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -753,5 +764,25 @@ mod tests {
     fn illegal_capture_illegal_geometry() {
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_capture(mv(4, 4, 5, 3)), false);
+    }
+
+    #[test]
+    fn apply_move_rejected_when_geometry_wrong() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.apply_move(mv(4, 4, 5, 3)), Err(MoveError::IllegalMove));
+    }
+
+    #[test]
+    fn apply_move_rejected_when_no_capture() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.apply_move(mv(4, 4, 3, 5)), Err(MoveError::NotACapture));
+    }
+
+    #[test]
+    fn apply_move_legal() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
+        assert_eq!(board.apply_move(mv(4, 4, 3, 3)), Ok(()));
+        assert_eq!(board.piece_count(), 2);
     }
 }

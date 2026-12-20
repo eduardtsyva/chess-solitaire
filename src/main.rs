@@ -242,6 +242,24 @@ fn main() {
     
 }
 
+fn parse_square(text: &str) -> Option<Square> {
+    let mut chars = text.chars();
+    let Some(file) = chars.next() else {
+        return None;
+    };
+    file.to_ascii_lowercase();
+    let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
+    let Some(file) = letters.iter().position(|&file_char| file_char == file) else {
+        return None;
+    };
+    let Some(rank) = chars.next() else {
+        return None;
+    };
+    let Some(rank) = rank.to_digit(10) else {return None;};
+
+    Some(Square{rank: rank as usize, file: file})
+}
+
 fn print_board(board: &Board) {
     let labels: [&str; 9] = [" ","a", "b", "c", "d", "e", "f", "g", "h"];
     for el in labels{

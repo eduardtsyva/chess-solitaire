@@ -769,13 +769,19 @@ mod tests {
     #[test]
     fn apply_move_rejected_when_geometry_wrong() {
         let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
         assert_eq!(board.apply_move(mv(4, 4, 5, 3)), Err(MoveError::IllegalMove));
+        assert_eq!(board.piece_count(), 3);
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
     }
 
     #[test]
     fn apply_move_rejected_when_no_capture() {
         let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
         assert_eq!(board.apply_move(mv(4, 4, 3, 5)), Err(MoveError::NotACapture));
+        assert_eq!(board.piece_count(), 3);
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
     }
 
     #[test]
@@ -784,5 +790,8 @@ mod tests {
         assert_eq!(board.piece_count(), 3);
         assert_eq!(board.apply_move(mv(4, 4, 3, 3)), Ok(()));
         assert_eq!(board.piece_count(), 2);
+        assert_eq!(board.get(Square { rank: 4, file: 4 }).is_some(), false);
+        let Some(piece) = board.get(Square { rank: 3, file: 3 }) else {panic!("No square at destination")};
+        assert_eq!(piece.color == Color::Black, true);
     }
 }

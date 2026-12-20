@@ -101,6 +101,14 @@ impl Game {
         }
         legal_captures
     }
+
+    fn win_check(&self) -> bool {
+        self.board.piece_count() == 1
+    }
+
+    fn stuck_check(&self) -> bool {
+        !self.win_check() && self.all_captures().len() == 0
+    }
 }
 
 impl Board {
@@ -850,5 +858,12 @@ mod tests {
     fn apply_move_off_board_destination() {
         let mut board = king_and_pawns_setup();
         assert_eq!(board.apply_move(mv(3, 3, 9, 7)), Err(MoveError::EndOffBoard));
+    }
+
+    #[test]
+    fn all_captures_test() {
+        let board = king_and_pawns_setup();
+        let game = Game {board: board,};
+        assert_eq!(game.all_captures(), vec![mv(3, 3, 4, 4), mv(4, 4, 3, 3)]);
     }
 }

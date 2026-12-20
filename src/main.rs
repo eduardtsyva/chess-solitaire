@@ -86,14 +86,14 @@ impl Game {
         let mut pieces_locations: Vec<Square> = Vec::new();
         for i in 0..8 {
             for j in 0..8 {
-                if let Some(_piece) = self.board.get(Square { rank: i, file: j }) {
+                if self.board.get(Square { rank: i, file: j }).is_some() {
                     pieces_locations.push(Square { rank: i, file: j });
                 }
             }
         }
-        for i in &pieces_locations {
-            for j in &pieces_locations {
-                let mv: Move = Move { from: *i, to: *j };
+        for from in &pieces_locations {
+            for to in &pieces_locations {
+                let mv: Move = Move { from: *from, to: *to };
                 if self.board.is_legal_capture(mv) {
                     legal_captures.push(mv);
                 }
@@ -102,12 +102,12 @@ impl Game {
         legal_captures
     }
 
-    fn win_check(&self) -> bool {
+    fn is_won(&self) -> bool {
         self.board.piece_count() == 1
     }
 
-    fn stuck_check(&self) -> bool {
-        !self.win_check() && self.all_captures().len() == 0
+    fn is_stuck(&self) -> bool {
+        !self.is_won() && self.all_captures().is_empty()
     }
 }
 
@@ -863,7 +863,7 @@ mod tests {
     #[test]
     fn all_captures_test() {
         let board = king_and_pawns_setup();
-        let game = Game {board: board,};
+        let game = Game {board};
         assert_eq!(game.all_captures(), vec![mv(3, 3, 4, 4), mv(4, 4, 3, 3)]);
     }
 
@@ -872,9 +872,9 @@ mod tests {
         let mut board = Board::new();
         let king = Piece {kind: Kind::King, color: Color::Black};
         board.set(Square { rank: 3, file: 2 }, king);
-        let game = Game {board: board,};
-        assert_eq!(game.win_check(), true);
-        assert_eq!(game.stuck_check(), false);
+        let game = Game {board};
+        assert_eq!(game.is_won(), true);
+        assert_eq!(game.is_stuck(), false);
     }
 
     #[test]
@@ -883,8 +883,8 @@ mod tests {
         let king = Piece {kind: Kind::King, color: Color::Black};
         board.set(Square { rank: 3, file: 2 }, king);
         board.set(Square { rank: 5, file: 5 }, king);
-        let game = Game {board: board,};
-        assert_eq!(game.win_check(), false);
-        assert_eq!(game.stuck_check(), true);
+        let game = Game {board};
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), true);
     }
 }

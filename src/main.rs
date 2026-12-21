@@ -265,6 +265,20 @@ fn parse_square(text: &str) -> Option<Square> {
     Some(Square{rank: rank as usize - 1, file: file})
 }
 
+fn parse_move(text: &str) -> Option<Move> {
+    let squares: Vec<&str> = text.split_whitespace().collect();
+    if squares.len() != 2 {
+        return None;
+    }
+    let Some(sq1) = parse_square(squares[0]) else {
+        return None;
+    };
+    let Some(sq2) = parse_square(squares[1]) else {
+        return None;
+    };
+    Some(Move {from: sq1, to: sq2})
+}
+
 fn print_board(board: &Board) {
     let labels: [&str; 9] = [" ","a", "b", "c", "d", "e", "f", "g", "h"];
     for el in labels{
@@ -954,10 +968,44 @@ mod tests {
         } else {
             panic!();
         }
+        if let Some(res) = parse_square("D3") {
+            assert_eq!(res, Square{rank: 2, file: 3});
+        } else {
+            panic!();
+        }
         assert_eq!(parse_square("z4"), None);
         assert_eq!(parse_square("24"), None);
         assert_eq!(parse_square("2a"), None);
         assert_eq!(parse_square("a9"), None);
         assert_eq!(parse_square("a12"), None);
+        assert_eq!(parse_square(""), None);
+    }
+
+    #[test]
+    fn move_parsing_test() {
+        if let Some(res) = parse_move("a4 b3") {
+            assert_eq!(res, mv(3, 0, 2, 1));
+        } else {
+            panic!();
+        }
+        if let Some(res) = parse_move("a4 b3   ") {
+            assert_eq!(res, mv(3, 0, 2, 1));
+        } else {
+            panic!();
+        }
+        if let Some(res) = parse_move("   a4   b3  ") {
+            assert_eq!(res, mv(3, 0, 2, 1));
+        } else {
+            panic!();
+        }
+        if let Some(res) = parse_move("a6 b3") {
+            assert_eq!(res, mv(5, 0, 2, 1));
+        } else {
+            panic!();
+        }
+        assert_eq!(parse_move(""), None);
+        assert_eq!(parse_move("a4"), None);
+        assert_eq!(parse_move("a 4 b 3"), None);
+        assert_eq!(parse_move("a4b3"), None);
     }
 }

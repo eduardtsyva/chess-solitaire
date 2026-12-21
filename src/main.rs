@@ -258,7 +258,7 @@ fn parse_square(text: &str) -> Option<Square> {
         return None;
     };
     let Some(rank) = rank.to_digit(10) else {return None;};
-    if rank > 8 {
+    if rank > 8 || rank == 0 {
         return None;
     }
 
@@ -979,6 +979,7 @@ mod tests {
         assert_eq!(parse_square("a9"), None);
         assert_eq!(parse_square("a12"), None);
         assert_eq!(parse_square(""), None);
+        assert_eq!(parse_square("a0"), None);
     }
 
     #[test]

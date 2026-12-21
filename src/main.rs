@@ -243,21 +243,26 @@ fn main() {
 }
 
 fn parse_square(text: &str) -> Option<Square> {
+    if text.len() != 2 {
+        return None;
+    }
     let mut chars = text.chars();
     let Some(file) = chars.next() else {
         return None;
     };
-    file.to_ascii_lowercase();
     let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
-    let Some(file) = letters.iter().position(|&file_char| file_char == file) else {
+    let Some(file) = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()) else {
         return None;
     };
     let Some(rank) = chars.next() else {
         return None;
     };
     let Some(rank) = rank.to_digit(10) else {return None;};
+    if rank > 8 {
+        return None;
+    }
 
-    Some(Square{rank: rank as usize, file: file})
+    Some(Square{rank: rank as usize - 1, file: file})
 }
 
 fn print_board(board: &Board) {
@@ -930,5 +935,29 @@ mod tests {
         assert_eq!(game.is_empty(), true);
         assert_eq!(game.is_won(), false);
         assert_eq!(game.is_stuck(), false);
+    }
+
+    #[test]
+    fn square_parsing_test() {
+        if let Some(res) = parse_square("a4") {
+            assert_eq!(res, Square{rank: 3, file: 0});
+        } else {
+            panic!();
+        }
+        if let Some(res) = parse_square("a1") {
+            assert_eq!(res, Square{rank: 0, file: 0});
+        } else {
+            panic!();
+        }
+        if let Some(res) = parse_square("d3") {
+            assert_eq!(res, Square{rank: 2, file: 3});
+        } else {
+            panic!();
+        }
+        assert_eq!(parse_square("z4"), None);
+        assert_eq!(parse_square("24"), None);
+        assert_eq!(parse_square("2a"), None);
+        assert_eq!(parse_square("a9"), None);
+        assert_eq!(parse_square("a12"), None);
     }
 }

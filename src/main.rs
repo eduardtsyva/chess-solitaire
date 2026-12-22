@@ -58,6 +58,27 @@ impl Piece {
             Color::Black => letter.to_ascii_lowercase(),
         }
     }
+
+    fn from_char(c: char) -> Option<Piece> {
+        if !c.is_ascii() {
+            return None;
+        }
+        let color;
+        if c.is_lowercase() {
+            color = Color::Black;
+        } else {
+            color = Color::White;
+        }
+        match c.to_ascii_uppercase() {
+            'K' => Some(Piece {kind: Kind::King, color}),
+            'Q' => Some(Piece {kind: Kind::Queen, color}),
+            'R' => Some(Piece {kind: Kind::Rook, color}),
+            'B' => Some(Piece { kind: Kind::Bishop, color }),
+            'N' => Some(Piece { kind: Kind::Knight, color }),
+            'P' => Some(Piece { kind: Kind::Pawn, color }),
+            _ => None
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

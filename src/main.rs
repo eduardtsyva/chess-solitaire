@@ -20,7 +20,7 @@ enum PlacingError {
 impl fmt::Display for PlacingError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those."),
+            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those (pawns can be placed as just empty coordinates)."),
             PlacingError::BadSquare => write!(f, "Not a valid square to place a piece at."),
             PlacingError::SharedSquare => write!(f, "Two pieces can not occupy the same square in the same time."),
             PlacingError::BadFormat => write!(f, "Not a valid format for placing a piece, valid format should look like: \"Qe3 ra5\"."),
@@ -82,12 +82,7 @@ impl Piece {
         if !c.is_ascii() {
             return None;
         }
-        let color;
-        if c.is_lowercase() {
-            color = Color::Black;
-        } else {
-            color = Color::White;
-        }
+        let color= if c.is_lowercase() { Color::Black } else { Color::White };
         match c.to_ascii_uppercase() {
             'K' => Some(Piece {kind: Kind::King, color}),
             'Q' => Some(Piece {kind: Kind::Queen, color}),
@@ -193,9 +188,7 @@ impl Board {
         if mv.to.rank > 7 || mv.to.file > 7 {
             return Err(MoveError::EndOffBoard);
         }
-        let Some(piece) = self.get(mv.from) else {
-            return Err(MoveError::NoPiece);
-        };
+        let piece = self.get(mv.from).ok_or(MoveError::NoPiece)?;
         if !self.is_legal_geometry(mv) {
             return Err(MoveError::IllegalMove);
         }
@@ -281,17 +274,11 @@ fn parse_square(text: &str) -> Option<Square> {
         return None;
     }
     let mut chars = text.chars();
-    let Some(file) = chars.next() else {
-        return None;
-    };
+    let file = chars.next()?;
     let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
-    let Some(file) = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()) else {
-        return None;
-    };
-    let Some(rank) = chars.next() else {
-        return None;
-    };
-    let Some(rank) = rank.to_digit(10) else {return None;};
+    let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase())?;
+    let rank = chars.next()?;
+    let rank = rank.to_digit(10)?;
     if rank > 8 || rank == 0 {
         return None;
     }
@@ -304,12 +291,8 @@ fn parse_move(text: &str) -> Option<Move> {
     if squares.len() != 2 {
         return None;
     }
-    let Some(sq1) = parse_square(squares[0]) else {
-        return None;
-    };
-    let Some(sq2) = parse_square(squares[1]) else {
-        return None;
-    };
+    let sq1 = parse_square(squares[0])?;
+    let sq2 = parse_square(squares[1])?;
     Some(Move {from: sq1, to: sq2})
 }
 
@@ -1021,5 +1004,7 @@ mod tests {
         }
         assert_eq!(Piece::from_char('п'), None);
         assert_eq!(Piece::from_char('H'), None);
+        assert_eq!(Piece::from_char(' '), None);
+        assert_eq!(Piece::from_char('.'), None);
     }
 }

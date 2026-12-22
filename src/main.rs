@@ -263,6 +263,23 @@ impl Board {
     fn is_legal_capture(&self, mv: Move) -> bool {
         self.is_legal_geometry(mv) && self.get(mv.to).is_some()
     }
+
+    fn load_board(text: &str) -> Result<Board, PlacingError> {
+        let mut board = Board::new();
+        let parts = text.split_whitespace();
+        for position in parts {
+            if position.len() != 3 && position.len() != 2 {
+                return Err(PlacingError::BadFormat);
+            }
+            let piece = Piece::from_char(position.chars().next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
+            let square = parse_square(&position[1..3]).ok_or(PlacingError::BadSquare)?;
+            if board.get(square).is_some() {
+                return Err(PlacingError::SharedSquare);
+            }
+            board.set(square, piece);
+        }
+        Ok(board)
+    }
 }
 
 fn main() {

@@ -20,7 +20,7 @@ enum PlacingError {
 impl fmt::Display for PlacingError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those (pawns can be placed as just empty coordinates)."),
+            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those."),
             PlacingError::BadSquare => write!(f, "Not a valid square to place a piece at."),
             PlacingError::SharedSquare => write!(f, "Two pieces can not occupy the same square in the same time."),
             PlacingError::BadFormat => write!(f, "Not a valid format for placing a piece, valid format should look like: \"Qe3 ra5\"."),
@@ -107,6 +107,7 @@ struct Move {
     to: Square,
 }
 
+#[derive(Debug)]
 struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
@@ -268,7 +269,7 @@ impl Board {
         let mut board = Board::new();
         let parts = text.split_whitespace();
         for position in parts {
-            if position.len() != 3 && position.len() != 2 {
+            if position.len() != 3 {
                 return Err(PlacingError::BadFormat);
             }
             let piece = Piece::from_char(position.chars().next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
@@ -1023,5 +1024,27 @@ mod tests {
         assert_eq!(Piece::from_char('H'), None);
         assert_eq!(Piece::from_char(' '), None);
         assert_eq!(Piece::from_char('.'), None);
+    }
+
+    #[test]
+    fn load_board_test() {
+        let board = Board::load_board("ra7 Qd3").unwrap();
+        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
+        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(board.piece_count(), 2);
+
+        let board = Board::load_board("   ra7       Qd3    ").unwrap();
+        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
+        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(board.piece_count(), 2);
+
+        assert_eq!(Board::load_board("xa7").unwrap_err(), PlacingError::BadPieceLetter);
+        assert_eq!(Board::load_board("ri9").unwrap_err(), PlacingError::BadSquare);
+        assert_eq!(Board::load_board("r").unwrap_err(), PlacingError::BadFormat);
+        assert_eq!(Board::load_board("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
+        
+        let board = Board::load_board("").unwrap();
+        let game = Game {board};
+        assert_eq!(game.is_empty(), true);
     }
 }

@@ -1,4 +1,4 @@
-use std::fmt;
+use std::fmt::{self, write};
 
 #[derive(Debug, PartialEq)]
 enum MoveError {
@@ -7,6 +7,25 @@ enum MoveError {
     StartOffBoard,
     NoPiece,
     EndOffBoard,
+}
+
+#[derive(Debug, PartialEq)]
+enum PlacingError {
+    BadPieceLetter,
+    BadSquare,
+    SharedSquare,
+    BadFormat,
+}
+
+impl fmt::Display for PlacingError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those."),
+            PlacingError::BadSquare => write!(f, "Not a valid square to place a piece at."),
+            PlacingError::SharedSquare => write!(f, "Two pieces can not occupy the same square in the same time."),
+            PlacingError::BadFormat => write!(f, "Not a valid format for placing a piece, valid format should look like: \"Qe3 ra5\"."),
+        }
+    }
 }
 
 impl fmt::Display for MoveError {

@@ -991,4 +991,16 @@ mod tests {
         assert_eq!(parse_move("a 4 b 3"), None);
         assert_eq!(parse_move("a4b3"), None);
     }
+
+    #[test]
+    fn from_char_test() {
+        let chars = ['K', 'Q', 'N', 'R', 'B', 'P'];
+        let kinds = [Kind::King, Kind::Queen, Kind::Knight, Kind::Rook, Kind::Bishop, Kind::Pawn];
+        for i in 0..6 {
+            assert_eq!(Piece::from_char(chars[i]), Some(Piece { kind: kinds[i], color: Color::White }));
+            assert_eq!(Piece::from_char(chars[i].to_ascii_lowercase()), Some(Piece { kind: kinds[i], color: Color::Black }));
+        }
+        assert_eq!(Piece::from_char('п'), None);
+        assert_eq!(Piece::from_char('H'), None);
+    }
 }

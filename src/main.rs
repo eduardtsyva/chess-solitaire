@@ -111,13 +111,7 @@ impl Game {
     }
 
     fn is_empty(&self) -> bool {
-        let mut empty = true;
-        for rank in 0..8 {
-            for file in 0..8 {
-                empty &= self.board.get(Square { rank: rank, file: file }).is_none();
-            }
-        }
-        empty
+        self.board.piece_count() == 0
     }
 }
 

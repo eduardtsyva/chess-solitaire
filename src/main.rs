@@ -879,8 +879,7 @@ mod tests {
         assert_eq!(board.apply_move(mv(4, 4, 3, 3)), Ok(()));
         assert_eq!(board.piece_count(), 2);
         assert_eq!(board.get(Square { rank: 4, file: 4 }).is_some(), false);
-        let Some(piece) = board.get(Square { rank: 3, file: 3 }) else {panic!("No square at destination")};
-        assert_eq!(piece.color == Color::Black, true);
+        assert_eq!(board.get(Square { rank: 3, file: 3 }).unwrap().color, Color::Black);
     }
 
     #[test]
@@ -947,26 +946,10 @@ mod tests {
 
     #[test]
     fn square_parsing_test() {
-        if let Some(res) = parse_square("a4") {
-            assert_eq!(res, Square{rank: 3, file: 0});
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_square("a1") {
-            assert_eq!(res, Square{rank: 0, file: 0});
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_square("d3") {
-            assert_eq!(res, Square{rank: 2, file: 3});
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_square("D3") {
-            assert_eq!(res, Square{rank: 2, file: 3});
-        } else {
-            panic!();
-        }
+        assert_eq!(parse_square("a4"), Some(Square { rank: 3, file: 0 }));
+        assert_eq!(parse_square("a1"), Some(Square { rank: 0, file: 0 }));
+        assert_eq!(parse_square("d3"), Some(Square { rank: 2, file: 3 }));
+        assert_eq!(parse_square("D3"), Some(Square { rank: 2, file: 3 }));
         assert_eq!(parse_square("z4"), None);
         assert_eq!(parse_square("24"), None);
         assert_eq!(parse_square("2a"), None);
@@ -978,26 +961,10 @@ mod tests {
 
     #[test]
     fn move_parsing_test() {
-        if let Some(res) = parse_move("a4 b3") {
-            assert_eq!(res, mv(3, 0, 2, 1));
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_move("a4 b3   ") {
-            assert_eq!(res, mv(3, 0, 2, 1));
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_move("   a4   b3  ") {
-            assert_eq!(res, mv(3, 0, 2, 1));
-        } else {
-            panic!();
-        }
-        if let Some(res) = parse_move("a6 b3") {
-            assert_eq!(res, mv(5, 0, 2, 1));
-        } else {
-            panic!();
-        }
+        assert_eq!(parse_move("a4 b3"), Some(mv(3, 0, 2, 1)));
+        assert_eq!(parse_move("a4 b3    "), Some(mv(3, 0, 2, 1)));
+        assert_eq!(parse_move("     a4   b3     "), Some(mv(3, 0, 2, 1)));
+        assert_eq!(parse_move("a6 b3"), Some(mv(5, 0, 2, 1)));
         assert_eq!(parse_move(""), None);
         assert_eq!(parse_move("a4"), None);
         assert_eq!(parse_move("a 4 b 3"), None);

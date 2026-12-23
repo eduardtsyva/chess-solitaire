@@ -291,8 +291,9 @@ impl FromStr for Board {
 }
 
 fn main() -> io::Result<()> {
-    let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").unwrap()};
+    let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").expect("valid puzzle")};
     loop {
+        print_board(&game.board);
         if game.is_won() {
             println!("You solved the puzzle correctly!");
             break;
@@ -301,19 +302,16 @@ fn main() -> io::Result<()> {
             println!("You came to a dead end, no further valid move is possible.");
             break;
         }
-        print_board(&game.board);
         print!("Your move: ");
         io::stdout().flush()?;
-        let mut mv: String = String::new();
-        io::stdin().read_line(&mut mv).expect("Failed to read the line");
-        let Some(mv) = parse_move(&mv[..]) else {
+        let mut input: String = String::new();
+        io::stdin().read_line(&mut input)?;
+        let Some(mv) = parse_move(&input) else {
             println!("Not a valid move format. Move should look like: a4 b3. Starting square and destination square");
             continue;
         };
         let res = game.board.apply_move(mv);
-        if res.is_err() {
-            println!("{}", game.board.apply_move(mv).unwrap_err());
-        }
+        if let Err(e) = res {println!("{e}");};
     }
     Ok(())
 }

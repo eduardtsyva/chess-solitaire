@@ -277,8 +277,9 @@ impl FromStr for Board {
             if position.len() != 3 {
                 return Err(PlacingError::BadFormat);
             }
-            let piece = Piece::from_char(position.chars().next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
-            let square = parse_square(&position[1..3]).ok_or(PlacingError::BadSquare)?;
+            let mut chars = position.chars();
+            let piece = Piece::from_char(chars.next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
+            let square = parse_square(chars.as_str()).ok_or(PlacingError::BadSquare)?;
             if board.get(square).is_some() {
                 return Err(PlacingError::SharedSquare);
             }
@@ -1032,22 +1033,31 @@ mod tests {
     }
 
     #[test]
-    fn load_board_test() {
+    fn load_board_valid_input() {
         let board = Board::from_str("ra7 Qd3").unwrap();
         assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
         assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
         assert_eq!(board.piece_count(), 2);
+    }
 
+    #[test]
+    fn load_board_valid_input_with_whitespace() {
         let board = Board::from_str("   ra7       Qd3    ").unwrap();
         assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
         assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
         assert_eq!(board.piece_count(), 2);
+    }
 
+    #[test]
+    fn load_board_invalid_input() {
         assert_eq!(Board::from_str("xa7").unwrap_err(), PlacingError::BadPieceLetter);
         assert_eq!(Board::from_str("ri9").unwrap_err(), PlacingError::BadSquare);
         assert_eq!(Board::from_str("r").unwrap_err(), PlacingError::BadFormat);
         assert_eq!(Board::from_str("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
-        
+    }
+
+    #[test]
+    fn load_board_empty_board() {
         let board = Board::from_str("").unwrap();
         let game = Game {board};
         assert_eq!(game.is_empty(), true);

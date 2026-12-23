@@ -1,4 +1,5 @@
-use std::fmt::{self, write};
+use std::fmt::{self};
+use std::str::FromStr;
 
 #[derive(Debug, PartialEq)]
 enum MoveError {
@@ -264,8 +265,12 @@ impl Board {
     fn is_legal_capture(&self, mv: Move) -> bool {
         self.is_legal_geometry(mv) && self.get(mv.to).is_some()
     }
+}
 
-    fn load_board(text: &str) -> Result<Board, PlacingError> {
+impl FromStr for Board {
+    type Err = PlacingError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
         let mut board = Board::new();
         let parts = text.split_whitespace();
         for position in parts {
@@ -1028,22 +1033,22 @@ mod tests {
 
     #[test]
     fn load_board_test() {
-        let board = Board::load_board("ra7 Qd3").unwrap();
+        let board = Board::from_str("ra7 Qd3").unwrap();
         assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
         assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
         assert_eq!(board.piece_count(), 2);
 
-        let board = Board::load_board("   ra7       Qd3    ").unwrap();
+        let board = Board::from_str("   ra7       Qd3    ").unwrap();
         assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
         assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
         assert_eq!(board.piece_count(), 2);
 
-        assert_eq!(Board::load_board("xa7").unwrap_err(), PlacingError::BadPieceLetter);
-        assert_eq!(Board::load_board("ri9").unwrap_err(), PlacingError::BadSquare);
-        assert_eq!(Board::load_board("r").unwrap_err(), PlacingError::BadFormat);
-        assert_eq!(Board::load_board("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
+        assert_eq!(Board::from_str("xa7").unwrap_err(), PlacingError::BadPieceLetter);
+        assert_eq!(Board::from_str("ri9").unwrap_err(), PlacingError::BadSquare);
+        assert_eq!(Board::from_str("r").unwrap_err(), PlacingError::BadFormat);
+        assert_eq!(Board::from_str("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
         
-        let board = Board::load_board("").unwrap();
+        let board = Board::from_str("").unwrap();
         let game = Game {board};
         assert_eq!(game.is_empty(), true);
     }

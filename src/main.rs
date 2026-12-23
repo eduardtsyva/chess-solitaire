@@ -1,4 +1,5 @@
 use std::fmt::{self};
+use std::io::{self, Write};
 use std::str::FromStr;
 
 #[derive(Debug, PartialEq)]
@@ -289,8 +290,32 @@ impl FromStr for Board {
     }
 }
 
-fn main() {
-    
+fn main() -> io::Result<()> {
+    let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").unwrap()};
+    loop {
+        if game.is_won() {
+            println!("You solved the puzzle correctly!");
+            break;
+        }
+        if game.is_stuck() {
+            println!("You came to a dead end, no further valid move is possible.");
+            break;
+        }
+        print_board(&game.board);
+        print!("Your move: ");
+        io::stdout().flush()?;
+        let mut mv: String = String::new();
+        io::stdin().read_line(&mut mv).expect("Failed to read the line");
+        let Some(mv) = parse_move(&mv[..]) else {
+            println!("Not a valid move format. Move should look like: a4 b3. Starting square and destination square");
+            continue;
+        };
+        let res = game.board.apply_move(mv);
+        if res.is_err() {
+            println!("{}", game.board.apply_move(mv).unwrap_err());
+        }
+    }
+    Ok(())
 }
 
 fn parse_square(text: &str) -> Option<Square> {

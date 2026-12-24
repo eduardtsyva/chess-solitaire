@@ -9,6 +9,8 @@ enum MoveError {
     StartOffBoard,
     NoPiece,
     EndOffBoard,
+    BadSquare,
+    WrongFormat,
 }
 
 #[derive(Debug, PartialEq)]
@@ -46,6 +48,8 @@ impl fmt::Display for MoveError {
             MoveError::StartOffBoard => write!(f, "Start is off the board"),
             MoveError::NoPiece => write!(f, "No piece is present at the starting square"),
             MoveError::EndOffBoard => write!(f, "Destination is off the board"),
+            MoveError::BadSquare => write!(f, "Not a valid square"),
+            MoveError::WrongFormat => write!(f, "Not a valid format, should be similar to: a1 b2"),
         }
     }
 }
@@ -322,6 +326,20 @@ impl FromStr for Square {
     }
 }
 
+impl FromStr for Move {
+    type Err = MoveError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let squares: Vec<&str> = text.split_whitespace().collect();
+        if squares.len() != 2 {
+            return Err(MoveError::WrongFormat);
+        }
+        let sq1 = Square::from_str(squares[0]).ok().ok_or(MoveError::BadSquare)?;
+        let sq2 = Square::from_str(squares[1]).ok().ok_or(MoveError::BadSquare)?;
+        Ok(Move {from: sq1, to: sq2})
+    }
+}
+
 fn main() -> io::Result<()> {
     let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").expect("valid puzzle")};
     loop {
@@ -338,7 +356,7 @@ fn main() -> io::Result<()> {
         io::stdout().flush()?;
         let mut input: String = String::new();
         io::stdin().read_line(&mut input)?;
-        let Some(mv) = parse_move(&input) else {
+        let Ok(mv) = Move::from_str(&input) else {
             println!("Not a valid move format. Move should look like: a4 b3. Starting square and destination square");
             continue;
         };
@@ -346,33 +364,6 @@ fn main() -> io::Result<()> {
         if let Err(e) = res {println!("{e}");};
     }
     Ok(())
-}
-
-fn parse_square(text: &str) -> Option<Square> {
-    if text.len() != 2 {
-        return None;
-    }
-    let mut chars = text.chars();
-    let file = chars.next()?;
-    let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
-    let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase())?;
-    let rank = chars.next()?;
-    let rank = rank.to_digit(10)?;
-    if rank > 8 || rank == 0 {
-        return None;
-    }
-
-    Some(Square{rank: rank as usize - 1, file: file})
-}
-
-fn parse_move(text: &str) -> Option<Move> {
-    let squares: Vec<&str> = text.split_whitespace().collect();
-    if squares.len() != 2 {
-        return None;
-    }
-    let sq1 = Square::from_str(squares[0]).ok()?;
-    let sq2 = Square::from_str(squares[1]).ok()?;
-    Some(Move {from: sq1, to: sq2})
 }
 
 fn print_board(board: &Board) {
@@ -1063,14 +1054,14 @@ mod tests {
 
     #[test]
     fn move_parsing_test() {
-        assert_eq!(parse_move("a4 b3"), Some(mv(3, 0, 2, 1)));
-        assert_eq!(parse_move("a4 b3    "), Some(mv(3, 0, 2, 1)));
-        assert_eq!(parse_move("     a4   b3     "), Some(mv(3, 0, 2, 1)));
-        assert_eq!(parse_move("a6 b3"), Some(mv(5, 0, 2, 1)));
-        assert_eq!(parse_move(""), None);
-        assert_eq!(parse_move("a4"), None);
-        assert_eq!(parse_move("a 4 b 3"), None);
-        assert_eq!(parse_move("a4b3"), None);
+        assert_eq!(Move::from_str("a4 b3"), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("a4 b3    "), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("     a4   b3     "), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("a6 b3"), Ok(mv(5, 0, 2, 1)));
+        assert_eq!(Move::from_str(""), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4"), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a 4 b 3"), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4b3"), Err(MoveError::WrongFormat));
     }
 
     #[test]

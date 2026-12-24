@@ -280,6 +280,32 @@ impl Board {
     }
 }
 
+impl fmt::Display for Board {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let labels: [&str; 9] = [" ","a", "b", "c", "d", "e", "f", "g", "h"];
+        for el in labels{
+            write!(f, "{el}")?;
+        }
+        writeln!(f)?;
+        for i in (1..9).rev() {
+            write!(f, "{i}")?;
+            for j in 0..8 {
+                write!(f, "{}", match self.get(Square{rank: i - 1, file: j}) {
+                    Some(piece) => piece.char_display(),
+                    None => '.',
+                })?;
+            }
+            write!(f, "{i}")?;
+            writeln!(f)?;
+        }
+        for el in labels{
+            write!(f, "{el}")?;
+        }
+        writeln!(f)?;
+        Ok(())
+    }
+}
+
 impl FromStr for Board {
     type Err = PlacingError;
 
@@ -343,7 +369,7 @@ impl FromStr for Move {
 fn main() -> io::Result<()> {
     let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").expect("valid puzzle")};
     loop {
-        print_board(&game.board);
+        print!("{}", &game.board);
         if game.is_won() {
             println!("You solved the puzzle correctly!");
             break;

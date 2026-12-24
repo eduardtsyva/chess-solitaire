@@ -23,6 +23,8 @@ enum PlacingError {
 enum SquareError {
     WrongFormat,
     OffBoard,
+    BadFile,
+    BadRank,
 }
 
 impl fmt::Display for PlacingError {
@@ -305,10 +307,13 @@ impl FromStr for Square {
         }
         let mut chars = text.chars();
         let file = chars.next().ok_or(SquareError::WrongFormat)?;
+        if !file.is_ascii_lowercase() && !file.is_ascii_uppercase() {
+            return Err(SquareError::BadFile);
+        }
         let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
         let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()).ok_or(SquareError::OffBoard)?;
         let rank = chars.next().ok_or(SquareError::WrongFormat)?;
-        let rank = rank.to_digit(10).ok_or(SquareError::WrongFormat)?;
+        let rank = rank.to_digit(10).ok_or(SquareError::BadRank)?;
         if rank > 8 || rank == 0 {
             return Err(SquareError::OffBoard);
         }
@@ -1048,8 +1053,8 @@ mod tests {
         assert_eq!(Square::from_str("d3"), Ok(Square { rank: 2, file: 3 }));
         assert_eq!(Square::from_str("D3"), Ok(Square { rank: 2, file: 3 }));
         assert_eq!(Square::from_str("z4"), Err(SquareError::OffBoard));
-        assert_eq!(Square::from_str("24"), Err(SquareError::OffBoard));
-        assert_eq!(Square::from_str("2a"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("24"), Err(SquareError::BadFile));
+        assert_eq!(Square::from_str("2a"), Err(SquareError::BadFile));
         assert_eq!(Square::from_str("a9"), Err(SquareError::OffBoard));
         assert_eq!(Square::from_str("a12"), Err(SquareError::WrongFormat));
         assert_eq!(Square::from_str(""), Err(SquareError::WrongFormat));

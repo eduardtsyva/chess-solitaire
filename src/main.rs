@@ -19,6 +19,12 @@ enum PlacingError {
     BadFormat,
 }
 
+#[derive(Debug, PartialEq)]
+enum SquareError {
+    WrongFormat,
+    OffBoard,
+}
+
 impl fmt::Display for PlacingError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -280,13 +286,34 @@ impl FromStr for Board {
             }
             let mut chars = position.chars();
             let piece = Piece::from_char(chars.next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
-            let square = parse_square(chars.as_str()).ok_or(PlacingError::BadSquare)?;
+            let square = Square::from_str(chars.as_str()).ok().ok_or(PlacingError::BadSquare)?;
             if board.get(square).is_some() {
                 return Err(PlacingError::SharedSquare);
             }
             board.set(square, piece);
         }
         Ok(board)
+    }
+}
+
+impl FromStr for Square {
+    type Err = SquareError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if text.len() != 2 {
+            return Err(SquareError::WrongFormat);
+        }
+        let mut chars = text.chars();
+        let file = chars.next().ok_or(SquareError::WrongFormat)?;
+        let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
+        let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()).ok_or(SquareError::OffBoard)?;
+        let rank = chars.next().ok_or(SquareError::WrongFormat)?;
+        let rank = rank.to_digit(10).ok_or(SquareError::WrongFormat)?;
+        if rank > 8 || rank == 0 {
+            return Err(SquareError::OffBoard);
+        }
+
+        Ok(Square{rank: rank as usize - 1, file: file})
     }
 }
 
@@ -338,8 +365,8 @@ fn parse_move(text: &str) -> Option<Move> {
     if squares.len() != 2 {
         return None;
     }
-    let sq1 = parse_square(squares[0])?;
-    let sq2 = parse_square(squares[1])?;
+    let sq1 = Square::from_str(squares[0]).ok()?;
+    let sq2 = Square::from_str(squares[1]).ok()?;
     Some(Move {from: sq1, to: sq2})
 }
 
@@ -1016,17 +1043,17 @@ mod tests {
 
     #[test]
     fn square_parsing_test() {
-        assert_eq!(parse_square("a4"), Some(Square { rank: 3, file: 0 }));
-        assert_eq!(parse_square("a1"), Some(Square { rank: 0, file: 0 }));
-        assert_eq!(parse_square("d3"), Some(Square { rank: 2, file: 3 }));
-        assert_eq!(parse_square("D3"), Some(Square { rank: 2, file: 3 }));
-        assert_eq!(parse_square("z4"), None);
-        assert_eq!(parse_square("24"), None);
-        assert_eq!(parse_square("2a"), None);
-        assert_eq!(parse_square("a9"), None);
-        assert_eq!(parse_square("a12"), None);
-        assert_eq!(parse_square(""), None);
-        assert_eq!(parse_square("a0"), None);
+        assert_eq!(Square::from_str("a4"), Ok(Square { rank: 3, file: 0 }));
+        assert_eq!(Square::from_str("a1"), Ok(Square { rank: 0, file: 0 }));
+        assert_eq!(Square::from_str("d3"), Ok(Square { rank: 2, file: 3 }));
+        assert_eq!(Square::from_str("D3"), Ok(Square { rank: 2, file: 3 }));
+        assert_eq!(Square::from_str("z4"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("24"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("2a"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("a9"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("a12"), Err(SquareError::WrongFormat));
+        assert_eq!(Square::from_str(""), Err(SquareError::WrongFormat));
+        assert_eq!(Square::from_str("a0"), Err(SquareError::OffBoard));
     }
 
     #[test]

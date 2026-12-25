@@ -1,6 +1,5 @@
-use std::fmt::{self, write};
+use std::fmt::{self};
 
-use crate::square::Square;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {

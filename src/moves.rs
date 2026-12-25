@@ -1,6 +1,5 @@
 use std::str::FromStr;
 use crate::enums::ParsingMoveError;
-use super::enums::MoveError;
 use super::square::Square;
 
 #[derive(Debug, Clone, Copy, PartialEq)]

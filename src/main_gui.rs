@@ -12,6 +12,8 @@ const DARK_PIECE: egui::Color32 = egui::Color32::from_rgb(35, 30, 25);
 // #[derive(Default)]
 struct ChessApp {
     game: Game,
+    selected: Option<Square>,
+    message: String,
 }
 
 impl eframe::App for ChessApp {
@@ -30,7 +32,9 @@ impl ChessApp {
         )
     }
 
-    fn draw_board(&self, ui: &mut egui::Ui) {
+    // fn position_to_square(top_left: egui::Pos2, rank: usize)
+
+    fn draw_board(&mut self, ui: &mut egui::Ui) {
         let board_size = egui::vec2(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0);
 
         let (response, painter) = ui.allocate_painter(board_size, egui::Sense::click());
@@ -88,6 +92,8 @@ fn main() -> eframe::Result {
 
             Ok(Box::new(ChessApp {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
+                selected: None,
+                message: "All good".to_string(),
             }))
         })
     )

@@ -2,6 +2,7 @@
 name = "chess_solitaire"
 version = "0.1.0"
 edition = "2024"
+default-run = "chess_gui"
 
 [dependencies]
 eframe = "0.38.1"

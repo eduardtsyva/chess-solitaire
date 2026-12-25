@@ -1,0 +1,41 @@
+use super::enums::Color;
+use super::enums::Kind;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Piece {
+    pub kind: Kind,
+    pub color: Color,
+}
+
+impl Piece {
+    pub fn char_display(&self) -> char {
+        let letter = match self.kind {
+            Kind::King => 'K',
+            Kind::Queen => 'Q',
+            Kind::Rook => 'R',
+            Kind::Bishop => 'B',
+            Kind::Knight => 'N',
+            Kind::Pawn => 'P'
+        };
+        match self.color {
+            Color::White => letter.to_ascii_uppercase(),
+            Color::Black => letter.to_ascii_lowercase(),
+        }
+    }
+
+    pub fn from_char(c: char) -> Option<Piece> {
+        if !c.is_ascii() {
+            return None;
+        }
+        let color= if c.is_lowercase() { Color::Black } else { Color::White };
+        match c.to_ascii_uppercase() {
+            'K' => Some(Piece {kind: Kind::King, color}),
+            'Q' => Some(Piece {kind: Kind::Queen, color}),
+            'R' => Some(Piece {kind: Kind::Rook, color}),
+            'B' => Some(Piece { kind: Kind::Bishop, color }),
+            'N' => Some(Piece { kind: Kind::Knight, color }),
+            'P' => Some(Piece { kind: Kind::Pawn, color }),
+            _ => None
+        }
+    }
+}

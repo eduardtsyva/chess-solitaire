@@ -1,0 +1,32 @@
+use std::str::FromStr;
+use super::enums::SquareError;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Square {
+    pub rank: usize,
+    pub file: usize,
+}
+
+impl FromStr for Square {
+    type Err = SquareError;
+
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        if text.len() != 2 {
+            return Err(SquareError::WrongFormat);
+        }
+        let mut chars = text.chars();
+        let file = chars.next().ok_or(SquareError::WrongFormat)?;
+        if !file.is_ascii_lowercase() && !file.is_ascii_uppercase() {
+            return Err(SquareError::BadFile);
+        }
+        let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
+        let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()).ok_or(SquareError::OffBoard)?;
+        let rank = chars.next().ok_or(SquareError::WrongFormat)?;
+        let rank = rank.to_digit(10).ok_or(SquareError::BadRank)?;
+        if rank > 8 || rank == 0 {
+            return Err(SquareError::OffBoard);
+        }
+
+        Ok(Square{rank: rank as usize - 1, file: file})
+    }
+}

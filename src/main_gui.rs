@@ -1,11 +1,13 @@
 use std::str::FromStr;
 
-use eframe::egui;
-use chess_solitaire::{board::Board, game::Game, square::Square};
+use eframe::{egui};
+use chess_solitaire::{board::Board, game::Game, square::Square, enums::Color};
 
 const SQUARE_SIZE: f32 = 64.0;
 const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
 const DARK_SQUARE: egui::Color32 = egui::Color32::from_rgb(146, 111, 78);
+const WHITE_PIECE: egui::Color32 = egui::Color32::from_rgb(255, 245, 220);
+const DARK_PIECE: egui::Color32 = egui::Color32::from_rgb(35, 30, 25);
 
 // #[derive(Default)]
 struct ChessApp {
@@ -45,12 +47,17 @@ impl ChessApp {
                     }
                 );
                 if let Some(piece) = self.game.board.get(Square { rank: row, file: col }) {
-                    painter.text(rect.center(),
-                    egui::Align2::CENTER_CENTER,
-                    piece.to_string(),
-                    egui::FontId::proportional(SQUARE_SIZE),
-                    egui::Color32::BLACK);
-                };
+                        painter.text(rect.center(),
+                        egui::Align2::CENTER_CENTER,
+                        piece.to_string(),
+                        egui::FontId::proportional(SQUARE_SIZE),
+                        if piece.color == Color::White {
+                            WHITE_PIECE
+                        } else {
+                            DARK_PIECE
+                        },
+                    );
+                }
             }
         }
     }

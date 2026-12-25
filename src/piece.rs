@@ -62,20 +62,13 @@ mod tests {
 
 impl fmt::Display for Piece {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", match (self.color, self.kind) {
-            (Color::White, Kind::King) => '♔',
-            (Color::White, Kind::Queen) => '♕',
-            (Color::White, Kind::Rook) => '♖',
-            (Color::White, Kind::Bishop) => '♗',
-            (Color::White, Kind::Knight) => '♘',
-            (Color::White, Kind::Pawn) => '♙',
-
-            (Color::Black, Kind::King) => '♚',
-            (Color::Black, Kind::Queen) => '♛',
-            (Color::Black, Kind::Rook) => '♜',
-            (Color::Black, Kind::Bishop) => '♝',
-            (Color::Black, Kind::Knight) => '♞',
-            (Color::Black, Kind::Pawn) => '♟',
+        write!(f, "{}", match self.kind {
+            Kind::King   => '♚',
+            Kind::Queen  => '♛',
+            Kind::Rook   => '♜',
+            Kind::Bishop => '♝',
+            Kind::Knight => '♞',
+            Kind::Pawn  => '♟',
         })
     }
 }

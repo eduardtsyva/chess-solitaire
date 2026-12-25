@@ -1,6 +1,6 @@
 mod piece;
 mod enums;
 mod square;
-mod moves;
-mod board;
-mod game;
+pub mod moves;
+pub mod board;
+pub mod game;

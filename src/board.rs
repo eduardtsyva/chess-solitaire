@@ -44,7 +44,7 @@ impl Board {
         cnt
     }
 
-    fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
+    pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
         if mv.from.rank > 7 || mv.from.file > 7 {
             return Err(MoveError::StartOffBoard);
         }

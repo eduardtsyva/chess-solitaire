@@ -2,8 +2,8 @@ use super::board::Board;
 use super::moves::Move;
 use super::square::Square;
 
-struct Game {
-    board: Board,
+pub struct Game {
+    pub board: Board,
 }
 
 impl Game {
@@ -28,11 +28,11 @@ impl Game {
         legal_captures
     }
 
-    fn is_won(&self) -> bool {
+    pub fn is_won(&self) -> bool {
         self.board.piece_count() == 1
     }
 
-    fn is_stuck(&self) -> bool {
+    pub fn is_stuck(&self) -> bool {
         self.board.piece_count() > 1 && self.all_captures().is_empty()
     }
 

@@ -19,10 +19,16 @@ fn main() -> io::Result<()> {
         print!("Your move: ");
         io::stdout().flush()?;
         let mut input: String = String::new();
-        io::stdin().read_line(&mut input)?;
-        let Ok(mv) = Move::from_str(&input) else {
-            println!("Not a valid move format. Move should look like: a4 b3. Starting square and destination square");
-            continue;
+        let bytes_read = io::stdin().read_line(&mut input)?;
+        if bytes_read == 0 || input.trim() == "q" {
+            break;
+        }
+        let mv = match Move::from_str(&input) {
+            Ok(mv) => mv,
+            Err(e) => {
+                println!("{e}");
+                break;
+            }
         };
         let res = game.board.apply_move(mv);
         if let Err(e) = res {println!("{e}");};

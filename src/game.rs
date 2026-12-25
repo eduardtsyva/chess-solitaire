@@ -7,7 +7,7 @@ pub struct Game {
 }
 
 impl Game {
-    fn all_captures(&self) -> Vec<Move> {
+    pub fn all_captures(&self) -> Vec<Move> {
         let mut legal_captures: Vec<Move> = Vec::new();
         let mut pieces_locations: Vec<Square> = Vec::new();
         for i in 0..8 {
@@ -36,7 +36,7 @@ impl Game {
         self.board.piece_count() > 1 && self.all_captures().is_empty()
     }
 
-    fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.board.piece_count() == 0
     }
 }

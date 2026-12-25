@@ -1,0 +1,126 @@
+use super::board::Board;
+use super::moves::Move;
+use super::square::Square;
+
+struct Game {
+    board: Board,
+}
+
+impl Game {
+    fn all_captures(&self) -> Vec<Move> {
+        let mut legal_captures: Vec<Move> = Vec::new();
+        let mut pieces_locations: Vec<Square> = Vec::new();
+        for i in 0..8 {
+            for j in 0..8 {
+                if self.board.get(Square { rank: i, file: j }).is_some() {
+                    pieces_locations.push(Square { rank: i, file: j });
+                }
+            }
+        }
+        for from in &pieces_locations {
+            for to in &pieces_locations {
+                let mv: Move = Move { from: *from, to: *to };
+                if self.board.is_legal_capture(mv) {
+                    legal_captures.push(mv);
+                }
+            }
+        }
+        legal_captures
+    }
+
+    fn is_won(&self) -> bool {
+        self.board.piece_count() == 1
+    }
+
+    fn is_stuck(&self) -> bool {
+        self.board.piece_count() > 1 && self.all_captures().is_empty()
+    }
+
+    fn is_empty(&self) -> bool {
+        self.board.piece_count() == 0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::enums::Color;
+    use crate::enums::Kind;
+    use crate::piece::Piece;
+    use std::str::FromStr;
+
+    fn king_and_pawns_setup() -> Board {
+        let king = Piece {
+            kind: Kind::King,
+            color: Color::White,
+        };
+        let pawn_w = Piece {
+            kind: Kind::Pawn,
+            color: Color::White,
+        };
+        let pawn_b = Piece {
+            kind: Kind::Pawn,
+            color: Color::Black,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 2, file: 0 }, king);
+        board.set(Square { rank: 3, file: 3 }, pawn_w);
+        board.set(Square { rank: 4, file: 4 }, pawn_b);
+        board
+    }
+
+    fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
+        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+    }
+
+    #[test]
+    fn all_captures_test() {
+        let board = king_and_pawns_setup();
+        let game = Game {board};
+        assert_eq!(game.all_captures().len(), 2);
+        assert_eq!(game.all_captures().contains(&mv(3, 3, 4, 4)), true);
+        assert_eq!(game.all_captures().contains(&mv(4, 4, 3, 3)), true);
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), false);
+        assert_eq!(game.is_empty(), false);
+    }
+
+    #[test]
+    fn win_condition() {
+        let mut board = Board::new();
+        let king = Piece {kind: Kind::King, color: Color::Black};
+        board.set(Square { rank: 3, file: 2 }, king);
+        let game = Game {board};
+        assert_eq!(game.is_won(), true);
+        assert_eq!(game.is_stuck(), false);
+        assert_eq!(game.is_empty(), false);
+    }
+
+    #[test]
+    fn stuck_condition() {
+        let mut board = Board::new();
+        let king = Piece {kind: Kind::King, color: Color::Black};
+        board.set(Square { rank: 3, file: 2 }, king);
+        board.set(Square { rank: 5, file: 5 }, king);
+        let game = Game {board};
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), true);
+        assert_eq!(game.is_empty(), false);
+    }
+
+    #[test]
+    fn empty_board() {
+        let board = Board::new();
+        let game = Game {board};
+        assert_eq!(game.is_empty(), true);
+        assert_eq!(game.is_won(), false);
+        assert_eq!(game.is_stuck(), false);
+    }
+
+    #[test]
+    fn load_board_empty_board() {
+        let board = Board::from_str("").unwrap();
+        let game = Game {board};
+        assert_eq!(game.is_empty(), true);
+    }
+}

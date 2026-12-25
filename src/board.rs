@@ -9,22 +9,22 @@ use std::fmt::{self};
 use std::str::FromStr;
 
 #[derive(Debug)]
-struct Board {
+pub struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
 
 impl Board {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Board {
             squares: [[None; 8]; 8],
         }
     }
 
-    fn set(&mut self, square: Square, piece: Piece) {
+    pub fn set(&mut self, square: Square, piece: Piece) {
         self.squares[square.rank][square.file] = Some(piece);
     }
 
-    fn get(&self, square: Square) -> Option<Piece> {
+    pub fn get(&self, square: Square) -> Option<Piece> {
         self.squares[square.rank][square.file]
     }
 
@@ -32,7 +32,7 @@ impl Board {
         self.squares[square.rank][square.file] = None;
     }
 
-    fn piece_count(&self) -> usize {
+    pub fn piece_count(&self) -> usize {
         let mut cnt = 0;
         for i in 0..8 {
             for j in 0..8 {
@@ -123,7 +123,7 @@ impl Board {
         }
     }
 
-    fn is_legal_capture(&self, mv: Move) -> bool {
+    pub fn is_legal_capture(&self, mv: Move) -> bool {
         self.is_legal_geometry(mv) && self.get(mv.to).is_some()
     }
 }
@@ -173,5 +173,634 @@ impl FromStr for Board {
             board.set(square, piece);
         }
         Ok(board)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn setup() -> Board {
+        let mut board = Board::new();
+        let knight = Piece {
+            kind: Kind::Knight,
+            color: Color::White,
+        };
+        let rook = Piece {
+            kind: Kind::Rook,
+            color: Color::White,
+        };
+        board.set(Square { rank: 0, file: 0 }, knight);
+        board.set(Square { rank: 7, file: 7 }, knight);
+        board.set(Square { rank: 2, file: 2 }, rook);
+        board.set(Square { rank: 2, file: 6 }, rook);
+        board.set(Square { rank: 5, file: 2 }, rook);
+        board
+    }
+
+    fn bishop_setup() -> Board {
+        let bishop = Piece {
+            kind: Kind::Bishop,
+            color: Color::White,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 3, file: 3 }, bishop);
+        board.set(Square { rank: 5, file: 5 }, bishop);
+        board.set(Square { rank: 1, file: 1 }, bishop);
+        board.set(Square { rank: 1, file: 5 }, bishop);
+        board.set(Square { rank: 5, file: 1 }, bishop);
+        board
+    }
+
+    fn queen_setup() -> Board {
+        let queen = Piece {
+            kind: Kind::Queen,
+            color: Color::White,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 3, file: 3 }, queen);
+        board.set(Square { rank: 5, file: 5 }, queen);
+        board.set(Square { rank: 1, file: 1 }, queen);
+        board.set(Square { rank: 1, file: 5 }, queen);
+        board.set(Square { rank: 5, file: 1 }, queen);
+        board.set(Square { rank: 3, file: 5 }, queen);
+        board.set(Square { rank: 3, file: 1 }, queen);
+        board.set(Square { rank: 5, file: 3 }, queen);
+        board.set(Square { rank: 1, file: 3 }, queen);
+        board
+    }
+
+    fn king_and_pawns_setup() -> Board {
+        let king = Piece {
+            kind: Kind::King,
+            color: Color::White,
+        };
+        let pawn_w = Piece {
+            kind: Kind::Pawn,
+            color: Color::White,
+        };
+        let pawn_b = Piece {
+            kind: Kind::Pawn,
+            color: Color::Black,
+        };
+        let mut board = Board::new();
+        board.set(Square { rank: 2, file: 0 }, king);
+        board.set(Square { rank: 3, file: 3 }, pawn_w);
+        board.set(Square { rank: 4, file: 4 }, pawn_b);
+        board
+    }
+
+    fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
+        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+    }
+
+    #[test]
+    fn legal_knight_move_0_0_1_2() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 1, 2)), true);
+    }
+
+    #[test]
+    fn legal_knight_move_0_0_2_1() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 2, 1)), true);
+    }
+
+    #[test]
+    fn illegal_knight_move_0_0_2_2() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 2, 2)), false);
+    }
+
+    #[test]
+    fn illegal_knight_move_0_0_1_1() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(0, 0, 1, 1)), false);
+    }
+
+    #[test]
+    fn illegal_knight_move_out_of_board() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 8, 9)), false);
+    }
+
+    #[test]
+    fn legal_knight_move_7_7_6_5() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 6, 5)), true);
+    }
+
+    #[test]
+    fn legal_knight_move_7_7_5_6() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(7, 7, 5, 6)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_right() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 3)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_up() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 3, 2)), true);
+    }
+
+    #[test]
+    fn illegal_rook_move_2_2_3_3() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 3, 3)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_self_move() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 2)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_right() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 7)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_up() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 7, 2)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_down() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(5, 2, 0, 2)), false);
+    }
+
+    #[test]
+    fn illegal_rook_move_blocked_left() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 6, 2, 0)), false);
+    }
+
+    #[test]
+    fn legal_rook_move_left() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 2, 0)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_down() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 2, 0, 2)), true);
+    }
+
+    #[test]
+    fn legal_rook_move_down_with_capture() {
+        let board = setup();
+        assert_eq!(board.is_legal_geometry(mv(5, 2, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_left() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_right() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_left() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_right() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_left_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 1)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_up_right_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 5)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_left_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_bishop_move_down_right_with_capture() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 5)), true);
+    }
+
+    #[test]
+    fn illegal_bishop_move_up_left_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 0)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_up_right_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 6)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_down_left_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 0)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_move_down_right_blocked() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 6)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_self_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 3)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_rook_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 3)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_knight_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 4)), false);
+    }
+
+    #[test]
+    fn illegal_bishop_out_of_board_move() {
+        let board = bishop_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 9, 9)), false);
+    }
+
+    #[test]
+    fn legal_queen_move_up() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_left() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 2)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_right() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 3)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 5)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_up_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 5, 5)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_left_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_queen_move_down_right_capture() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 1, 5)), true);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 3)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 3)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_up_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 6, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_left_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 0)), false);
+    }
+
+    #[test]
+    fn illegal_queen_move_down_right_blocked() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 0, 6)), false);
+    }
+
+    #[test]
+    fn illegal_queen_knight_move() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 5)), false);
+    }
+
+    #[test]
+    fn illegal_queen_self_move() {
+        let board = queen_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 3, 3)), false);
+    }
+
+    #[test]
+    fn legal_king_move_diagonal() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 1, 1)), true);
+    }
+
+    #[test]
+    fn legal_king_move_horizontal() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 1)), true);
+    }
+
+    #[test]
+    fn legal_king_move_vertical() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 3, 0)), true);
+    }
+
+    #[test]
+    fn illegal_king_move_horizontal() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 2)), false);
+    }
+
+    #[test]
+    fn illegal_king_move_vertical() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 4, 0)), false);
+    }
+
+    #[test]
+    fn illegal_king_move_diagonal() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 4, 4)), false);
+    }
+
+    #[test]
+    fn illegal_king_self_move() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(2, 0, 2, 0)), false);
+    }
+
+    #[test]
+    fn legal_pawn_move_white_forward_right() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
+    }
+    
+    #[test]
+    fn legal_pawn_move_white_forward_left() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 2)), true);
+    }
+
+    #[test]
+    fn legal_pawn_move_black_forward_right() { // From the pawns point of view
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 3)), true);
+    }
+
+    #[test]
+    fn legal_pawn_move_black_forward_left() { // From the pawns point of view
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 5)), true);
+    }
+
+    #[test]
+    fn illegal_pawn_move_white_forward() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 3)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_black_forward() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 4)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_white_backward_move() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 2, 4)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_black_backward_move() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(4, 4, 5, 3)), false);
+    }
+
+    #[test]
+    fn illegal_pawn_move_white_2_left() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 1)), false);
+    }
+
+    #[test]
+    fn legal_capture_legal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 3, 3)), true);
+    }
+
+    #[test]
+    fn capture_rejected_when_geometry_wrong() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 2, 0)), false);
+    }
+
+    #[test]
+    fn capture_rejected_when_destination_empty() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 3, 5)), false);
+    }
+
+    #[test]
+    fn illegal_capture_illegal_geometry() {
+        let board = king_and_pawns_setup();
+        assert_eq!(board.is_legal_capture(mv(4, 4, 5, 3)), false);
+    }
+
+    #[test]
+    fn apply_move_rejected_when_geometry_wrong() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
+        assert_eq!(board.apply_move(mv(4, 4, 5, 3)), Err(MoveError::IllegalMove));
+        assert_eq!(board.piece_count(), 3);
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
+    }
+
+    #[test]
+    fn apply_move_rejected_when_no_capture() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
+        assert_eq!(board.apply_move(mv(4, 4, 3, 5)), Err(MoveError::NotACapture));
+        assert_eq!(board.piece_count(), 3);
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
+    }
+
+    #[test]
+    fn apply_move_legal() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.piece_count(), 3);
+        assert_eq!(board.apply_move(mv(4, 4, 3, 3)), Ok(()));
+        assert_eq!(board.piece_count(), 2);
+        assert_eq!(board.get(Square { rank: 4, file: 4 }).is_some(), false);
+        assert_eq!(board.get(Square { rank: 3, file: 3 }).unwrap().color, Color::Black);
+    }
+
+    #[test]
+    fn apply_move_empty_starting_square() {
+        let mut board = Board::new();
+        assert_eq!(board.apply_move(mv(2, 3, 4, 4)), Err(MoveError::NoPiece));
+    }
+
+    #[test]
+    fn apply_move_off_board_start() {
+        let mut board = Board::new();
+        assert_eq!(board.apply_move(mv(9, 10, 3, 3)), Err(MoveError::StartOffBoard));
+    }
+
+    #[test]
+    fn apply_move_off_board_destination() {
+        let mut board = king_and_pawns_setup();
+        assert_eq!(board.apply_move(mv(3, 3, 9, 7)), Err(MoveError::EndOffBoard));
+    }
+
+    #[test]
+    fn load_board_valid_input() {
+        let board = Board::from_str("ra7 Qd3").unwrap();
+        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
+        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(board.piece_count(), 2);
+    }
+
+    #[test]
+    fn load_board_valid_input_with_whitespace() {
+        let board = Board::from_str("   ra7       Qd3    ").unwrap();
+        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
+        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(board.piece_count(), 2);
+    }
+
+    #[test]
+    fn load_board_invalid_input() {
+        assert_eq!(Board::from_str("xa7").unwrap_err(), PlacingError::BadPieceLetter);
+        assert_eq!(Board::from_str("ri9").unwrap_err(), PlacingError::BadSquare);
+        assert_eq!(Board::from_str("r").unwrap_err(), PlacingError::BadFormat);
+        assert_eq!(Board::from_str("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
     }
 }

@@ -21,3 +21,24 @@ impl FromStr for Move {
         Ok(Move {from: sq1, to: sq2})
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
+        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+    }
+
+    #[test]
+    fn move_parsing_test() {
+        assert_eq!(Move::from_str("a4 b3"), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("a4 b3    "), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("     a4   b3     "), Ok(mv(3, 0, 2, 1)));
+        assert_eq!(Move::from_str("a6 b3"), Ok(mv(5, 0, 2, 1)));
+        assert_eq!(Move::from_str(""), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4"), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a 4 b 3"), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4b3"), Err(MoveError::WrongFormat));
+    }
+}

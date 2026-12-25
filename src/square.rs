@@ -30,3 +30,23 @@ impl FromStr for Square {
         Ok(Square{rank: rank as usize - 1, file: file})
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn square_parsing_test() {
+        assert_eq!(Square::from_str("a4"), Ok(Square { rank: 3, file: 0 }));
+        assert_eq!(Square::from_str("a1"), Ok(Square { rank: 0, file: 0 }));
+        assert_eq!(Square::from_str("d3"), Ok(Square { rank: 2, file: 3 }));
+        assert_eq!(Square::from_str("D3"), Ok(Square { rank: 2, file: 3 }));
+        assert_eq!(Square::from_str("z4"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("24"), Err(SquareError::BadFile));
+        assert_eq!(Square::from_str("2a"), Err(SquareError::BadFile));
+        assert_eq!(Square::from_str("a9"), Err(SquareError::OffBoard));
+        assert_eq!(Square::from_str("a12"), Err(SquareError::WrongFormat));
+        assert_eq!(Square::from_str(""), Err(SquareError::WrongFormat));
+        assert_eq!(Square::from_str("a0"), Err(SquareError::OffBoard));
+    }
+}

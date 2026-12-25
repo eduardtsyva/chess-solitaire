@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use eframe::egui;
-use chess_solitaire::{board::Board, game::Game};
+use chess_solitaire::{board::Board, game::Game, square::Square};
 
 const SQUARE_SIZE: f32 = 64.0;
 const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
@@ -22,17 +22,20 @@ impl eframe::App for ChessApp {
 }
 
 impl ChessApp {
+    fn square_rect(top_left: egui::Pos2, rank: usize, file: usize) -> egui::Rect {
+        egui::Rect::from_min_size(top_left + egui::vec2(SQUARE_SIZE * file as f32, SQUARE_SIZE * (7 - rank) as f32),
+        egui::vec2(SQUARE_SIZE, SQUARE_SIZE),
+        )
+    }
+
     fn draw_board(&self, ui: &mut egui::Ui) {
         let board_size = egui::vec2(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0);
 
         let (response, painter) = ui.allocate_painter(board_size, egui::Sense::click());
         let top_left = response.rect.min;
-        for row in 0..8usize {
+        for row in (0..8usize).rev() {
             for col in 0..8usize {
-                let rect = egui::Rect::from_min_size(
-                    top_left + egui::vec2(SQUARE_SIZE * col as f32, SQUARE_SIZE * row as f32),
-                    egui::vec2(SQUARE_SIZE, SQUARE_SIZE)
-                );
+                let rect = Self::square_rect(top_left, row, col);
                 painter.rect_filled(rect,
                     0.0,
                     if (row + col) % 2 == 1 {
@@ -41,9 +44,17 @@ impl ChessApp {
                         DARK_SQUARE
                     }
                 );
+                if let Some(piece) = self.game.board.get(Square { rank: row, file: col }) {
+                    painter.text(rect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    piece.to_string(),
+                    egui::FontId::proportional(SQUARE_SIZE),
+                    egui::Color32::BLACK);
+                };
             }
         }
     }
+
 }
 
 fn main() -> eframe::Result {
@@ -52,7 +63,22 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "Chess App",
         options,
-        Box::new(|_cc| {
+        Box::new(|cc| {
+            let mut fonts = egui::FontDefinitions::default();
+
+            fonts.font_data.insert("chess_font".to_owned(),
+                egui::FontData::from_static(
+                    include_bytes!("../assets/DejaVuSans.ttf")
+                ).into(),
+            );
+
+            fonts.families
+                .get_mut(&egui::FontFamily::Proportional)
+                .unwrap()
+                .insert(0, "chess_font".to_owned());
+
+            cc.egui_ctx.set_fonts(fonts);
+
             Ok(Box::new(ChessApp {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
             }))

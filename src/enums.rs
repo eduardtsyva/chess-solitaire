@@ -1,4 +1,6 @@
-use std::fmt::{self};
+use std::fmt::{self, write};
+
+use crate::square::Square;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
@@ -24,8 +26,6 @@ impl fmt::Display for MoveError {
             MoveError::StartOffBoard => write!(f, "Start is off the board"),
             MoveError::NoPiece => write!(f, "No piece is present at the starting square"),
             MoveError::EndOffBoard => write!(f, "Destination is off the board"),
-            MoveError::BadSquare => write!(f, "Not a valid square"),
-            MoveError::WrongFormat => write!(f, "Not a valid format, should be similar to: a1 b2"),
         }
     }
 }
@@ -49,6 +49,17 @@ pub enum SquareError {
     BadRank,
 }
 
+impl fmt::Display for SquareError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            SquareError::BadFile => write!(f, "File is not correct, must be a-h upper or lowercase"),
+            SquareError::BadRank => write!(f, "Rank is not correct, must be 1-8"),
+            SquareError::OffBoard => write!(f, "The square is off the board"),
+            SquareError::WrongFormat => write!(f, "Not a correct format for the square"),
+        }
+    }
+}
+
 #[derive(Debug, PartialEq)]
 pub enum PlacingError {
     BadPieceLetter,
@@ -64,6 +75,19 @@ pub enum MoveError {
     StartOffBoard,
     NoPiece,
     EndOffBoard,
-    BadSquare,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum ParsingMoveError {
+    BadSquare(SquareError),
     WrongFormat,
+}
+
+impl fmt::Display for ParsingMoveError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ParsingMoveError::BadSquare(e) => write!(f, "{e}"),
+            ParsingMoveError::WrongFormat => write!(f, "Not a valid format, should be similar to: a1 b2")
+        }
+    }
 }

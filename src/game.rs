@@ -1,3 +1,5 @@
+use crate::enums::MoveError;
+
 use super::board::Board;
 use super::moves::Move;
 use super::square::Square;
@@ -7,6 +9,14 @@ pub struct Game {
 }
 
 impl Game {
+    pub fn new(board: Board) -> Self {
+        Game { board }
+    }
+
+    pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
+        self.board.apply_move(mv)
+    }
+
     pub fn all_captures(&self) -> Vec<Move> {
         let mut legal_captures: Vec<Move> = Vec::new();
         let mut pieces_locations: Vec<Square> = Vec::new();

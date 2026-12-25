@@ -1,4 +1,5 @@
 use std::str::FromStr;
+use crate::enums::ParsingMoveError;
 use super::enums::MoveError;
 use super::square::Square;
 
@@ -9,15 +10,15 @@ pub struct Move {
 }
 
 impl FromStr for Move {
-    type Err = MoveError;
+    type Err = ParsingMoveError;
 
     fn from_str(text: &str) -> Result<Self, Self::Err> {
         let squares: Vec<&str> = text.split_whitespace().collect();
         if squares.len() != 2 {
-            return Err(MoveError::WrongFormat);
+            return Err(ParsingMoveError::WrongFormat);
         }
-        let sq1 = Square::from_str(squares[0]).ok().ok_or(MoveError::BadSquare)?;
-        let sq2 = Square::from_str(squares[1]).ok().ok_or(MoveError::BadSquare)?;
+        let sq1 = Square::from_str(squares[0]).map_err(ParsingMoveError::BadSquare)?;
+        let sq2 = Square::from_str(squares[1]).map_err(ParsingMoveError::BadSquare)?;
         Ok(Move {from: sq1, to: sq2})
     }
 }
@@ -36,9 +37,9 @@ mod tests {
         assert_eq!(Move::from_str("a4 b3    "), Ok(mv(3, 0, 2, 1)));
         assert_eq!(Move::from_str("     a4   b3     "), Ok(mv(3, 0, 2, 1)));
         assert_eq!(Move::from_str("a6 b3"), Ok(mv(5, 0, 2, 1)));
-        assert_eq!(Move::from_str(""), Err(MoveError::WrongFormat));
-        assert_eq!(Move::from_str("a4"), Err(MoveError::WrongFormat));
-        assert_eq!(Move::from_str("a 4 b 3"), Err(MoveError::WrongFormat));
-        assert_eq!(Move::from_str("a4b3"), Err(MoveError::WrongFormat));
+        assert_eq!(Move::from_str(""), Err(ParsingMoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4"), Err(ParsingMoveError::WrongFormat));
+        assert_eq!(Move::from_str("a 4 b 3"), Err(ParsingMoveError::WrongFormat));
+        assert_eq!(Move::from_str("a4b3"), Err(ParsingMoveError::WrongFormat));
     }
 }

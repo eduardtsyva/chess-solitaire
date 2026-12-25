@@ -30,7 +30,7 @@ fn main() -> io::Result<()> {
                 break;
             }
         };
-        let res = game.board.apply_move(mv);
+        let res = game.apply_move(mv);
         if let Err(e) = res {println!("{e}");};
     }
     Ok(())

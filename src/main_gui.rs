@@ -32,7 +32,15 @@ impl ChessApp {
         )
     }
 
-    // fn position_to_square(top_left: egui::Pos2, rank: usize)
+    fn pos_to_square(top_left: egui::Pos2, pos: egui::Pos2) -> Option<Square> {
+        let relative = pos - top_left;
+        if relative.x < 0.0 || relative.y < 0.0 || relative.x >= SQUARE_SIZE * 8.0 || relative.y >= SQUARE_SIZE * 8.0 {
+            return None;
+        }
+        let file = (relative.x / SQUARE_SIZE) as usize;
+        let rank = 7 - (relative.y / SQUARE_SIZE) as usize;
+        Some(Square { rank, file })
+    }
 
     fn draw_board(&mut self, ui: &mut egui::Ui) {
         let board_size = egui::vec2(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0);
@@ -97,4 +105,36 @@ fn main() -> eframe::Result {
             }))
         })
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pos_to_square_test() {
+        let top_left = egui::Pos2::new(100.0, 100.0);
+
+        for rank in 0..8 {
+            for file in 0..8 {
+                let original = Square { rank, file};
+                let rect = ChessApp::square_rect(top_left, rank, file);
+                let result = ChessApp::pos_to_square(top_left, rect.center());
+
+                assert_eq!(result, Some(original));
+            }
+        }
+    }
+
+    #[test]
+    fn pos_to_square_off_board_test() {
+        let top_left = egui::Pos2::new(100.0, 100.0);
+
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 9.0)), None);
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 3.0)), None);
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 3.0, SQUARE_SIZE * 9.0)), None);
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 0.0, SQUARE_SIZE * 0.0 - 1.0)), None);
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 0.0 - 1.0, SQUARE_SIZE * 0.0)), None);
+        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0)), None);
+    }
 }

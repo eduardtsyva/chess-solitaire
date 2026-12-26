@@ -27,6 +27,20 @@ impl eframe::App for ChessApp {
         if !self.message.is_empty() {
             ui.label(egui::RichText::new(&self.message).color(MESSAGE_COLOR).size(18.0));
         }
+
+        if self.game.is_won() {
+            ui.label(
+                egui::RichText::new("You won!")
+                    .color(egui::Color32::GREEN)
+                    .size(24.0)
+            );
+        } else if self.game.is_stuck() {
+            ui.label(
+                egui::RichText::new("No legal captures remain!")
+                    .color(egui::Color32::RED)
+                    .size(24.0)
+            );
+        }
     }
 }
 
@@ -83,7 +97,7 @@ impl ChessApp {
             painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 14.0, SELECTION_COLOR), egui::StrokeKind::Inside,);
         }
 
-        if response.clicked() {
+        if response.clicked() && !self.game.is_won() && !self.game.is_stuck() {
             if let Some(pos) = response.interact_pointer_pos() {
                 if let Some(sq) = Self::pos_to_square(top_left, pos) {
                     match self.selected {

@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use eframe::{egui};
-use chess_solitaire::{board::Board, game::Game, square::Square, enums::Color};
+use chess_solitaire::{board::Board, game::Game, square::Square, enums::Color, moves::Move};
 
 const SQUARE_SIZE: f32 = 64.0;
 const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
@@ -71,6 +71,37 @@ impl ChessApp {
                     );
                 }
             }
+        }
+        if response.clicked() {
+            if let Some(pos) = response.interact_pointer_pos() {
+                if let Some(sq) = Self::pos_to_square(top_left, pos) {
+                    match self.selected {
+                        None => {
+                            if self.game.board.get(sq).is_some() {
+                                self.selected = Some(sq);
+                            }
+                        },
+                        Some(from) => {
+                            if sq == from {
+                                self.selected = None;
+                                self.message.clear();
+                            } else {
+                                match self.game.apply_move(Move {from, to: sq}) {
+                                    Ok(_) => {
+                                        self.selected = None;
+                                        self.message.clear();
+                                    },
+
+                                    Err(e) => {
+                                        self.message = e.to_string();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    println!("Clicked square: {} {}", sq.rank, sq.file);
+                };
+            };
         }
     }
 

@@ -10,6 +10,7 @@ const WHITE_PIECE: egui::Color32 = egui::Color32::from_rgb(255, 245, 220);
 const DARK_PIECE: egui::Color32 = egui::Color32::from_rgb(35, 30, 25);
 const SELECTION_COLOR: egui::Color32 = egui::Color32::from_rgb(194, 194, 194);
 const MESSAGE_COLOR: egui::Color32 = egui::Color32::from_rgb(253, 83, 83);
+const CAPTURES_COLOR: egui::Color32 = egui::Color32::from_rgb(83, 253, 86);
 
 // #[derive(Default)]
 struct ChessApp {
@@ -95,6 +96,14 @@ impl ChessApp {
         if let Some(selected) = self.selected {
             let rect = Self::square_rect(top_left, selected.rank, selected.file);
             painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 14.0, SELECTION_COLOR), egui::StrokeKind::Inside,);
+
+            let possible_captures = self.game.all_captures();
+            for mv in possible_captures {
+                if mv.from == selected {
+                    let rect = Self::square_rect(top_left, mv.to.rank, mv.to.file);
+                    painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 30.0, CAPTURES_COLOR), egui::StrokeKind::Inside,);
+                }
+            }
         }
 
         if response.clicked() && !self.game.is_won() && !self.game.is_stuck() {

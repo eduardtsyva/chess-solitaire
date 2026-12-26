@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use eframe::{egui};
+use eframe::egui::{self, Stroke};
 use chess_solitaire::{board::Board, game::Game, square::Square, enums::Color, moves::Move};
 
 const SQUARE_SIZE: f32 = 64.0;
@@ -8,6 +8,8 @@ const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
 const DARK_SQUARE: egui::Color32 = egui::Color32::from_rgb(146, 111, 78);
 const WHITE_PIECE: egui::Color32 = egui::Color32::from_rgb(255, 245, 220);
 const DARK_PIECE: egui::Color32 = egui::Color32::from_rgb(35, 30, 25);
+const SELECTION_COLOR: egui::Color32 = egui::Color32::from_rgb(194, 194, 194);
+const MESSAGE_COLOR: egui::Color32 = egui::Color32::from_rgb(253, 83, 83);
 
 // #[derive(Default)]
 struct ChessApp {
@@ -22,6 +24,9 @@ impl eframe::App for ChessApp {
         // ui.label(self.game.board.to_string());
 
         self.draw_board(ui);
+        if !self.message.is_empty() {
+            ui.label(egui::RichText::new(&self.message).color(MESSAGE_COLOR).size(18.0));
+        }
     }
 }
 
@@ -72,6 +77,12 @@ impl ChessApp {
                 }
             }
         }
+
+        if let Some(selected) = self.selected {
+            let rect = Self::square_rect(top_left, selected.rank, selected.file);
+            painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 14.0, SELECTION_COLOR), egui::StrokeKind::Inside,);
+        }
+
         if response.clicked() {
             if let Some(pos) = response.interact_pointer_pos() {
                 if let Some(sq) = Self::pos_to_square(top_left, pos) {

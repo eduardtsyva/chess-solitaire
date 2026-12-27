@@ -53,6 +53,14 @@ impl Game {
     pub fn is_empty(&self) -> bool {
         self.board.piece_count() == 0
     }
+
+    pub fn undo(&mut self) -> bool {
+        if let Some(previous_board) = self.history.pop() {
+            self.board = previous_board;
+            return true
+        }
+        false
+    }
 }
 
 #[cfg(test)]
@@ -136,5 +144,37 @@ mod tests {
         let board = Board::from_str("").unwrap();
         let game = Game::new(board);
         assert_eq!(game.is_empty(), true);
+    }
+
+    #[test]
+    fn undo_empty_history() {
+        let board = Board::new();
+        let mut game = Game::new(board);
+
+        assert!(!game.undo());
+    }
+
+    #[test]
+    fn undo_successful_move() {
+        let board = Board::from_str("Ra1 pa5 nb7").unwrap();
+        let mut game = Game::new(board);
+        let original = game.board.clone();
+        game.apply_move(Move { from: Square::from_str("a1").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
+
+        assert!(game.undo());
+        assert_eq!(game.board, original);
+    }
+
+    #[test]
+    fn undo_multiple_successful_moves() {
+        let board = Board::from_str("Ra1 pa5 nb7").unwrap();
+        let mut game = Game::new(board);
+        let original = game.board.clone();
+        game.apply_move(Move { from: Square::from_str("a1").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
+        game.apply_move(Move { from: Square::from_str("b7").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
+
+        assert!(game.undo());
+        assert!(game.undo());
+        assert_eq!(game.board, original);
     }
 }

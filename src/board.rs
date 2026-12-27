@@ -8,7 +8,7 @@ use super::enums::PlacingError;
 use std::fmt::{self};
 use std::str::FromStr;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }

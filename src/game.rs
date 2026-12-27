@@ -217,4 +217,41 @@ mod tests {
         assert!(game.undo());
         assert_eq!(game.board, original);
     }
+
+    #[test]
+    fn undo_rejected_move() {
+        let mut game = Game::new(Board::new());
+        game.apply_move(Move {
+            from: Square::from_str("a1").unwrap(),
+            to: Square::from_str("b2").unwrap(),
+        })
+        .unwrap();
+        assert!(!game.undo());
+    }
+
+    #[test]
+    fn restart_test_empty_board() {
+        let mut game = Game::new(Board::new());
+        game.restart();
+    }
+
+    #[test]
+    fn restart_after_valid_moves() {
+        let mut game = Game::new(Board::from_str("Ra1 pa5 nb7").unwrap());
+        let original = game.board.clone();
+        game.apply_move(Move {
+            from: Square::from_str("a1").unwrap(),
+            to: Square::from_str("a5").unwrap(),
+        })
+        .unwrap();
+        game.apply_move(Move {
+            from: Square::from_str("b7").unwrap(),
+            to: Square::from_str("a5").unwrap(),
+        })
+        .unwrap();
+
+        game.restart();
+
+        assert_eq!(original, game.board);
+    }
 }

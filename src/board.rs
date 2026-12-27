@@ -8,7 +8,7 @@ use super::square::Square;
 use std::fmt::{self};
 use std::str::FromStr;
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Copy)]
 pub struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
@@ -30,6 +30,54 @@ impl Board {
 
     fn clear(&mut self, square: Square) {
         self.squares[square.rank][square.file] = None;
+    }
+
+    pub fn all_captures(&self) -> Vec<Move> {
+        let mut legal_captures: Vec<Move> = Vec::new();
+        let mut pieces_locations: Vec<Square> = Vec::new();
+        for i in 0..8 {
+            for j in 0..8 {
+                if self.get(Square { rank: i, file: j }).is_some() {
+                    pieces_locations.push(Square { rank: i, file: j });
+                }
+            }
+        }
+        for from in &pieces_locations {
+            for to in &pieces_locations {
+                let mv: Move = Move {
+                    from: *from,
+                    to: *to,
+                };
+                if self.is_legal_capture(mv) {
+                    legal_captures.push(mv);
+                }
+            }
+        }
+        legal_captures
+    }
+
+    pub fn solve(&mut self) -> Option<Vec<Move>> {
+        let original_board = *self;
+        let mut sequence: Vec<Move> = Vec::new();
+        let captures = self.all_captures();
+        if self.piece_count() > 1 && captures.is_empty() {
+            return None;
+        }
+        if self.piece_count() == 1 {
+            return Some(Vec::new());
+        }
+        for mv in captures {
+            self.apply_move(mv).unwrap();
+            let result = self.solve();
+            if let Some(mut res) = result {
+                sequence.push(mv);
+                sequence.append(&mut res);
+                *self = original_board;
+                return Some(sequence);
+            }
+            *self = original_board;
+        }
+        None
     }
 
     pub fn piece_count(&self) -> usize {

@@ -2,7 +2,6 @@ use crate::enums::MoveError;
 
 use super::board::Board;
 use super::moves::Move;
-use super::square::Square;
 
 pub struct Game {
     pub board: Board,
@@ -18,34 +17,14 @@ impl Game {
     }
 
     pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
-        let previous_board = self.board.clone();
+        let previous_board = self.board;
         self.board.apply_move(mv)?;
         self.history.push(previous_board);
         Ok(())
     }
 
     pub fn all_captures(&self) -> Vec<Move> {
-        let mut legal_captures: Vec<Move> = Vec::new();
-        let mut pieces_locations: Vec<Square> = Vec::new();
-        for i in 0..8 {
-            for j in 0..8 {
-                if self.board.get(Square { rank: i, file: j }).is_some() {
-                    pieces_locations.push(Square { rank: i, file: j });
-                }
-            }
-        }
-        for from in &pieces_locations {
-            for to in &pieces_locations {
-                let mv: Move = Move {
-                    from: *from,
-                    to: *to,
-                };
-                if self.board.is_legal_capture(mv) {
-                    legal_captures.push(mv);
-                }
-            }
-        }
-        legal_captures
+        self.board.all_captures()
     }
 
     pub fn is_won(&self) -> bool {
@@ -70,7 +49,7 @@ impl Game {
 
     pub fn restart(&mut self) {
         if !self.history.is_empty() {
-            self.board = self.history[0].clone();
+            self.board = self.history[0];
             self.history.clear();
         }
     }
@@ -82,6 +61,7 @@ mod tests {
     use crate::enums::Color;
     use crate::enums::Kind;
     use crate::piece::Piece;
+    use crate::square::Square;
     use std::str::FromStr;
 
     fn king_and_pawns_setup() -> Board {

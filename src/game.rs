@@ -200,12 +200,11 @@ mod tests {
 
     #[test]
     fn undo_rejected_move() {
-        let mut game = Game::new(Board::new());
-        game.apply_move(Move {
+        let mut game = Game::new(Board::from_str("Ra1 pa5 nb7").unwrap());
+        let _ = game.apply_move(Move {
             from: Square::from_str("a1").unwrap(),
             to: Square::from_str("b2").unwrap(),
-        })
-        .unwrap();
+        });
         assert!(!game.undo());
     }
 

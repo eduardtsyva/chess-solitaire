@@ -932,4 +932,28 @@ mod tests {
             PlacingError::SharedSquare
         );
     }
+
+    #[test]
+    fn solve_test_successful() {
+        let mut board = Board::from_str("Ra1 pa5 nb7").unwrap();
+        let result = board.solve().unwrap();
+        assert_eq!(result.len(), 2);
+        for mv in result {
+            board.apply_move(mv).unwrap();
+        }
+        assert!(board.piece_count() == 1);
+    }
+
+    #[test]
+    fn solve_test_successful_1_piece() {
+        let mut board = Board::from_str("Ra1").unwrap();
+        let result = board.solve().unwrap();
+        assert_eq!(result.len(), 0);
+    }
+
+    #[test]
+    fn solve_test_no_solution() {
+        let mut board = Board::from_str("Ra1 pa5 kh8").unwrap();
+        assert_eq!(board.solve(), None);
+    }
 }

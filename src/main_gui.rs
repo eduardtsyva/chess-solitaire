@@ -150,26 +150,30 @@ impl ChessApp {
             && let Some(pos) = response.interact_pointer_pos()
             && let Some(sq) = Self::pos_to_square(top_left, pos)
         {
-            match self.selected {
-                None => {
-                    if self.game.board.get(sq).is_some() {
-                        self.selected = Some(sq);
-                    }
-                }
-                Some(from) => {
-                    if sq == from {
-                        self.selected = None;
-                        self.message.clear();
-                    } else {
-                        match self.game.apply_move(Move { from, to: sq }) {
-                            Ok(_) => {
-                                self.selected = None;
-                                self.message.clear();
-                            }
+            self.handle_click(sq);
+        }
+    }
 
-                            Err(e) => {
-                                self.message = e.to_string();
-                            }
+    fn handle_click(&mut self, sq: Square) {
+        match self.selected {
+            None => {
+                if self.game.board.get(sq).is_some() {
+                    self.selected = Some(sq);
+                }
+            }
+            Some(from) => {
+                if sq == from {
+                    self.selected = None;
+                    self.message.clear();
+                } else {
+                    match self.game.apply_move(Move { from, to: sq }) {
+                        Ok(_) => {
+                            self.selected = None;
+                            self.message.clear();
+                        }
+
+                        Err(e) => {
+                            self.message = e.to_string();
                         }
                     }
                 }

@@ -61,11 +61,11 @@ impl Game {
     }
 
     pub fn undo(&mut self) -> bool {
-        if let Some(previous_board) = self.history.pop() {
-            self.board = previous_board;
-            return true;
-        }
-        false
+        let Some(previous_board) = self.history.pop() else {
+            return false;
+        };
+        self.board = previous_board;
+        true
     }
 
     pub fn restart(&mut self) {

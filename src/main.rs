@@ -1,13 +1,13 @@
+use chess_solitaire::board::Board;
+use chess_solitaire::game::Game;
+use chess_solitaire::moves::Move;
 use std::io::{self, Write};
 use std::str::FromStr;
-use chess_solitaire::game::Game;
-use chess_solitaire::board::Board;
-use chess_solitaire::moves::Move;
 
 fn main() -> io::Result<()> {
     let mut game = Game::new(Board::from_str("Ra1 pa5 nb7").expect("valid puzzle"));
     loop {
-        print!("{}", &game.board);
+        print!("{}", game.board);
         if game.is_won() {
             println!("You solved the puzzle correctly!");
             break;
@@ -31,7 +31,9 @@ fn main() -> io::Result<()> {
             }
         };
         let res = game.apply_move(mv);
-        if let Err(e) = res {println!("{e}");};
+        if let Err(e) = res {
+            println!("{e}");
+        };
     }
     Ok(())
 }

@@ -1,6 +1,6 @@
-use std::str::FromStr;
-use crate::enums::ParsingMoveError;
 use super::square::Square;
+use crate::enums::ParsingMoveError;
+use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Move {
@@ -18,7 +18,7 @@ impl FromStr for Move {
         }
         let sq1 = Square::from_str(squares[0]).map_err(ParsingMoveError::BadSquare)?;
         let sq2 = Square::from_str(squares[1]).map_err(ParsingMoveError::BadSquare)?;
-        Ok(Move {from: sq1, to: sq2})
+        Ok(Move { from: sq1, to: sq2 })
     }
 }
 
@@ -27,7 +27,16 @@ mod tests {
     use super::*;
 
     fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
-        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+        Move {
+            from: Square {
+                rank: rank_from,
+                file: file_from,
+            },
+            to: Square {
+                rank: rank_to,
+                file: file_to,
+            },
+        }
     }
 
     #[test]
@@ -38,7 +47,10 @@ mod tests {
         assert_eq!(Move::from_str("a6 b3"), Ok(mv(5, 0, 2, 1)));
         assert_eq!(Move::from_str(""), Err(ParsingMoveError::WrongFormat));
         assert_eq!(Move::from_str("a4"), Err(ParsingMoveError::WrongFormat));
-        assert_eq!(Move::from_str("a 4 b 3"), Err(ParsingMoveError::WrongFormat));
+        assert_eq!(
+            Move::from_str("a 4 b 3"),
+            Err(ParsingMoveError::WrongFormat)
+        );
         assert_eq!(Move::from_str("a4b3"), Err(ParsingMoveError::WrongFormat));
     }
 }

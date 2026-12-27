@@ -11,7 +11,10 @@ pub struct Game {
 
 impl Game {
     pub fn new(board: Board) -> Self {
-        Game { board, history: Vec::new() }
+        Game {
+            board,
+            history: Vec::new(),
+        }
     }
 
     pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
@@ -33,7 +36,10 @@ impl Game {
         }
         for from in &pieces_locations {
             for to in &pieces_locations {
-                let mv: Move = Move { from: *from, to: *to };
+                let mv: Move = Move {
+                    from: *from,
+                    to: *to,
+                };
                 if self.board.is_legal_capture(mv) {
                     legal_captures.push(mv);
                 }
@@ -57,12 +63,12 @@ impl Game {
     pub fn undo(&mut self) -> bool {
         if let Some(previous_board) = self.history.pop() {
             self.board = previous_board;
-            return true
+            return true;
         }
         false
     }
 
-    pub fn restart(& mut self) {
+    pub fn restart(&mut self) {
         if !self.history.is_empty() {
             self.board = self.history[0].clone();
             self.history.clear();
@@ -99,7 +105,16 @@ mod tests {
     }
 
     fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
-        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+        Move {
+            from: Square {
+                rank: rank_from,
+                file: file_from,
+            },
+            to: Square {
+                rank: rank_to,
+                file: file_to,
+            },
+        }
     }
 
     #[test]
@@ -117,7 +132,10 @@ mod tests {
     #[test]
     fn win_condition() {
         let mut board = Board::new();
-        let king = Piece {kind: Kind::King, color: Color::Black};
+        let king = Piece {
+            kind: Kind::King,
+            color: Color::Black,
+        };
         board.set(Square { rank: 3, file: 2 }, king);
         let game = Game::new(board);
         assert_eq!(game.is_won(), true);
@@ -128,7 +146,10 @@ mod tests {
     #[test]
     fn stuck_condition() {
         let mut board = Board::new();
-        let king = Piece {kind: Kind::King, color: Color::Black};
+        let king = Piece {
+            kind: Kind::King,
+            color: Color::Black,
+        };
         board.set(Square { rank: 3, file: 2 }, king);
         board.set(Square { rank: 5, file: 5 }, king);
         let game = Game::new(board);
@@ -166,7 +187,11 @@ mod tests {
         let board = Board::from_str("Ra1 pa5 nb7").unwrap();
         let mut game = Game::new(board);
         let original = game.board.clone();
-        game.apply_move(Move { from: Square::from_str("a1").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
+        game.apply_move(Move {
+            from: Square::from_str("a1").unwrap(),
+            to: Square::from_str("a5").unwrap(),
+        })
+        .unwrap();
 
         assert!(game.undo());
         assert_eq!(game.board, original);
@@ -177,8 +202,16 @@ mod tests {
         let board = Board::from_str("Ra1 pa5 nb7").unwrap();
         let mut game = Game::new(board);
         let original = game.board.clone();
-        game.apply_move(Move { from: Square::from_str("a1").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
-        game.apply_move(Move { from: Square::from_str("b7").unwrap(), to: Square::from_str("a5").unwrap() }).unwrap();
+        game.apply_move(Move {
+            from: Square::from_str("a1").unwrap(),
+            to: Square::from_str("a5").unwrap(),
+        })
+        .unwrap();
+        game.apply_move(Move {
+            from: Square::from_str("b7").unwrap(),
+            to: Square::from_str("a5").unwrap(),
+        })
+        .unwrap();
 
         assert!(game.undo());
         assert!(game.undo());

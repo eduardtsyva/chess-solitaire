@@ -1,10 +1,10 @@
+use super::enums::Color;
+use super::enums::Kind;
+use super::enums::MoveError;
+use super::enums::PlacingError;
+use super::moves::Move;
 use super::piece::Piece;
 use super::square::Square;
-use super::moves::Move;
-use super::enums::MoveError;
-use super::enums::Kind;
-use super::enums::Color;
-use super::enums::PlacingError;
 use std::fmt::{self};
 use std::str::FromStr;
 
@@ -44,7 +44,7 @@ impl Board {
         cnt
     }
 
-    pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError>{
+    pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
         if mv.from.rank > 7 || mv.from.file > 7 {
             return Err(MoveError::StartOffBoard);
         }
@@ -66,9 +66,18 @@ impl Board {
     fn is_path_clear(&self, mv: Move) -> bool {
         let rank_step: i32 = (mv.to.rank as i32 - mv.from.rank as i32).signum();
         let file_step: i32 = (mv.to.file as i32 - mv.from.file as i32).signum();
-        let diff: i32 = std::cmp::max(mv.from.rank.abs_diff(mv.to.rank), mv.from.file.abs_diff(mv.to.file)) as i32;
+        let diff: i32 = std::cmp::max(
+            mv.from.rank.abs_diff(mv.to.rank),
+            mv.from.file.abs_diff(mv.to.file),
+        ) as i32;
         for i in 1..diff {
-            if self.get(Square { rank: (mv.from.rank as i32 + i * rank_step) as usize, file: (mv.from.file as i32 + i * file_step) as usize }).is_some() {
+            if self
+                .get(Square {
+                    rank: (mv.from.rank as i32 + i * rank_step) as usize,
+                    file: (mv.from.file as i32 + i * file_step) as usize,
+                })
+                .is_some()
+            {
                 return false;
             }
         }
@@ -102,16 +111,12 @@ impl Board {
         let rank_diff = mv.from.rank.abs_diff(mv.to.rank);
         let file_diff = mv.from.file.abs_diff(mv.to.file);
         match piece.kind {
-            Kind::Knight => {
-                match (rank_diff, file_diff) {
-                    (2, 1) => true,
-                    (1, 2) => true,
-                    _ => false,
-                }
-            },
+            Kind::Knight => matches!((rank_diff, file_diff), (2, 1) | (1, 2)),
             Kind::Rook => self.is_legal_rook_move(mv),
             Kind::Bishop => self.is_legal_bishop_move(mv, rank_diff, file_diff),
-            Kind::Queen => self.is_legal_bishop_move(mv, rank_diff, file_diff) || self.is_legal_rook_move(mv),
+            Kind::Queen => {
+                self.is_legal_bishop_move(mv, rank_diff, file_diff) || self.is_legal_rook_move(mv)
+            }
             Kind::King => rank_diff <= 1 && file_diff <= 1,
             Kind::Pawn => {
                 let direction = match piece.color {
@@ -119,7 +124,7 @@ impl Board {
                     Color::Black => -1,
                 };
                 mv.to.rank as i32 - mv.from.rank as i32 == direction && file_diff == 1
-            },
+            }
         }
     }
 
@@ -128,25 +133,38 @@ impl Board {
     }
 }
 
+impl Default for Board {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl fmt::Display for Board {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let labels: [&str; 9] = [" ","a", "b", "c", "d", "e", "f", "g", "h"];
-        for el in labels{
+        let labels: [&str; 9] = [" ", "a", "b", "c", "d", "e", "f", "g", "h"];
+        for el in labels {
             write!(f, "{el}")?;
         }
         writeln!(f)?;
         for i in (1..9).rev() {
             write!(f, "{i}")?;
             for j in 0..8 {
-                write!(f, "{}", match self.get(Square{rank: i - 1, file: j}) {
-                    Some(piece) => piece.char_display(),
-                    None => '.',
-                })?;
+                write!(
+                    f,
+                    "{}",
+                    match self.get(Square {
+                        rank: i - 1,
+                        file: j
+                    }) {
+                        Some(piece) => piece.char_display(),
+                        None => '.',
+                    }
+                )?;
             }
             write!(f, "{i}")?;
             writeln!(f)?;
         }
-        for el in labels{
+        for el in labels {
             write!(f, "{el}")?;
         }
         writeln!(f)?;
@@ -165,8 +183,11 @@ impl FromStr for Board {
                 return Err(PlacingError::BadFormat);
             }
             let mut chars = position.chars();
-            let piece = Piece::from_char(chars.next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
-            let square = Square::from_str(chars.as_str()).ok().ok_or(PlacingError::BadSquare)?;
+            let piece =
+                Piece::from_char(chars.next().unwrap()).ok_or(PlacingError::BadPieceLetter)?;
+            let square = Square::from_str(chars.as_str())
+                .ok()
+                .ok_or(PlacingError::BadSquare)?;
             if board.get(square).is_some() {
                 return Err(PlacingError::SharedSquare);
             }
@@ -251,7 +272,16 @@ mod tests {
     }
 
     fn mv(rank_from: usize, file_from: usize, rank_to: usize, file_to: usize) -> Move {
-        Move { from: Square { rank: rank_from, file: file_from }, to: Square { rank: rank_to, file: file_to } }
+        Move {
+            from: Square {
+                rank: rank_from,
+                file: file_from,
+            },
+            to: Square {
+                rank: rank_to,
+                file: file_to,
+            },
+        }
     }
 
     #[test]
@@ -661,7 +691,7 @@ mod tests {
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_geometry(mv(3, 3, 4, 4)), true);
     }
-    
+
     #[test]
     fn legal_pawn_move_white_forward_left() {
         let board = king_and_pawns_setup();
@@ -669,13 +699,15 @@ mod tests {
     }
 
     #[test]
-    fn legal_pawn_move_black_forward_right() { // From the pawns point of view
+    fn legal_pawn_move_black_forward_right() {
+        // From the pawns point of view
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 3)), true);
     }
 
     #[test]
-    fn legal_pawn_move_black_forward_left() { // From the pawns point of view
+    fn legal_pawn_move_black_forward_left() {
+        // From the pawns point of view
         let board = king_and_pawns_setup();
         assert_eq!(board.is_legal_geometry(mv(4, 4, 3, 5)), true);
     }
@@ -738,18 +770,28 @@ mod tests {
     fn apply_move_rejected_when_geometry_wrong() {
         let mut board = king_and_pawns_setup();
         assert_eq!(board.piece_count(), 3);
-        assert_eq!(board.apply_move(mv(4, 4, 5, 3)), Err(MoveError::IllegalMove));
+        assert_eq!(
+            board.apply_move(mv(4, 4, 5, 3)),
+            Err(MoveError::IllegalMove)
+        );
         assert_eq!(board.piece_count(), 3);
-        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {
+            panic!("Piece moved despite rejection")
+        };
     }
 
     #[test]
     fn apply_move_rejected_when_no_capture() {
         let mut board = king_and_pawns_setup();
         assert_eq!(board.piece_count(), 3);
-        assert_eq!(board.apply_move(mv(4, 4, 3, 5)), Err(MoveError::NotACapture));
+        assert_eq!(
+            board.apply_move(mv(4, 4, 3, 5)),
+            Err(MoveError::NotACapture)
+        );
         assert_eq!(board.piece_count(), 3);
-        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {panic!("Piece moved despite rejection")};
+        let Some(_piece) = board.get(Square { rank: 4, file: 4 }) else {
+            panic!("Piece moved despite rejection")
+        };
     }
 
     #[test]
@@ -759,7 +801,10 @@ mod tests {
         assert_eq!(board.apply_move(mv(4, 4, 3, 3)), Ok(()));
         assert_eq!(board.piece_count(), 2);
         assert_eq!(board.get(Square { rank: 4, file: 4 }).is_some(), false);
-        assert_eq!(board.get(Square { rank: 3, file: 3 }).unwrap().color, Color::Black);
+        assert_eq!(
+            board.get(Square { rank: 3, file: 3 }).unwrap().color,
+            Color::Black
+        );
     }
 
     #[test]
@@ -771,36 +816,72 @@ mod tests {
     #[test]
     fn apply_move_off_board_start() {
         let mut board = Board::new();
-        assert_eq!(board.apply_move(mv(9, 10, 3, 3)), Err(MoveError::StartOffBoard));
+        assert_eq!(
+            board.apply_move(mv(9, 10, 3, 3)),
+            Err(MoveError::StartOffBoard)
+        );
     }
 
     #[test]
     fn apply_move_off_board_destination() {
         let mut board = king_and_pawns_setup();
-        assert_eq!(board.apply_move(mv(3, 3, 9, 7)), Err(MoveError::EndOffBoard));
+        assert_eq!(
+            board.apply_move(mv(3, 3, 9, 7)),
+            Err(MoveError::EndOffBoard)
+        );
     }
 
     #[test]
     fn load_board_valid_input() {
         let board = Board::from_str("ra7 Qd3").unwrap();
-        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
-        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(
+            board.get(Square { rank: 6, file: 0 }),
+            Some(Piece {
+                kind: Kind::Rook,
+                color: Color::Black
+            })
+        );
+        assert_eq!(
+            board.get(Square { rank: 2, file: 3 }),
+            Some(Piece {
+                kind: Kind::Queen,
+                color: Color::White
+            })
+        );
         assert_eq!(board.piece_count(), 2);
     }
 
     #[test]
     fn load_board_valid_input_with_whitespace() {
         let board = Board::from_str("   ra7       Qd3    ").unwrap();
-        assert_eq!(board.get(Square { rank: 6, file: 0 }), Some(Piece {kind: Kind::Rook, color: Color::Black}));
-        assert_eq!(board.get(Square { rank: 2, file: 3 }), Some(Piece {kind: Kind::Queen, color: Color::White}));
+        assert_eq!(
+            board.get(Square { rank: 6, file: 0 }),
+            Some(Piece {
+                kind: Kind::Rook,
+                color: Color::Black
+            })
+        );
+        assert_eq!(
+            board.get(Square { rank: 2, file: 3 }),
+            Some(Piece {
+                kind: Kind::Queen,
+                color: Color::White
+            })
+        );
         assert_eq!(board.piece_count(), 2);
     }
 
     #[test]
     fn load_board_invalid_input() {
-        assert_eq!(Board::from_str("xa7").unwrap_err(), PlacingError::BadPieceLetter);
+        assert_eq!(
+            Board::from_str("xa7").unwrap_err(),
+            PlacingError::BadPieceLetter
+        );
         assert_eq!(Board::from_str("ri9").unwrap_err(), PlacingError::BadSquare);
         assert_eq!(Board::from_str("r").unwrap_err(), PlacingError::BadFormat);
-        assert_eq!(Board::from_str("ra7 Qa7").unwrap_err(), PlacingError::SharedSquare);
+        assert_eq!(
+            Board::from_str("ra7 Qa7").unwrap_err(),
+            PlacingError::SharedSquare
+        );
     }
 }

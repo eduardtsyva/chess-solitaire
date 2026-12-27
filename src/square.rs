@@ -1,5 +1,5 @@
-use std::str::FromStr;
 use super::enums::SquareError;
+use std::str::FromStr;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Square {
@@ -19,15 +19,21 @@ impl FromStr for Square {
         if !file.is_ascii_lowercase() && !file.is_ascii_uppercase() {
             return Err(SquareError::BadFile);
         }
-        let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',];
-        let file = letters.iter().position(|&file_char| file_char == file.to_ascii_lowercase()).ok_or(SquareError::OffBoard)?;
+        let letters = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+        let file = letters
+            .iter()
+            .position(|&file_char| file_char == file.to_ascii_lowercase())
+            .ok_or(SquareError::OffBoard)?;
         let rank = chars.next().ok_or(SquareError::WrongFormat)?;
         let rank = rank.to_digit(10).ok_or(SquareError::BadRank)?;
         if rank > 8 || rank == 0 {
             return Err(SquareError::OffBoard);
         }
 
-        Ok(Square{rank: rank as usize - 1, file: file})
+        Ok(Square {
+            rank: rank as usize - 1,
+            file,
+        })
     }
 }
 

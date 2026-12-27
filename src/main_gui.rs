@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
+use chess_solitaire::{board::Board, enums::Color, game::Game, moves::Move, square::Square};
 use eframe::egui::{self, Stroke};
-use chess_solitaire::{board::Board, game::Game, square::Square, enums::Color, moves::Move};
 
 const SQUARE_SIZE: f32 = 64.0;
 const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
@@ -26,34 +26,38 @@ impl eframe::App for ChessApp {
 
         self.draw_board(ui);
 
-        if ui.button("Undo").clicked() {
-            if self.game.undo() {
+        ui.horizontal(|ui| {
+            if ui.button("Undo").clicked() && self.game.undo() {
                 self.selected = None;
                 self.message.clear();
             }
-        }
 
-        if ui.button("Restart").clicked() {
-            self.game.restart();
-            self.selected = None;
-            self.message.clear();
-        }
+            if ui.button("Restart").clicked() {
+                self.game.restart();
+                self.selected = None;
+                self.message.clear();
+            }
+        });
 
         if !self.message.is_empty() {
-            ui.label(egui::RichText::new(&self.message).color(MESSAGE_COLOR).size(18.0));
+            ui.label(
+                egui::RichText::new(&self.message)
+                    .color(MESSAGE_COLOR)
+                    .size(18.0),
+            );
         }
 
         if self.game.is_won() {
             ui.label(
                 egui::RichText::new("You won!")
                     .color(egui::Color32::GREEN)
-                    .size(24.0)
+                    .size(24.0),
             );
         } else if self.game.is_stuck() {
             ui.label(
                 egui::RichText::new("No legal captures remain!")
                     .color(egui::Color32::RED)
-                    .size(24.0)
+                    .size(24.0),
             );
         }
     }
@@ -61,14 +65,19 @@ impl eframe::App for ChessApp {
 
 impl ChessApp {
     fn square_rect(top_left: egui::Pos2, rank: usize, file: usize) -> egui::Rect {
-        egui::Rect::from_min_size(top_left + egui::vec2(SQUARE_SIZE * file as f32, SQUARE_SIZE * (7 - rank) as f32),
-        egui::vec2(SQUARE_SIZE, SQUARE_SIZE),
+        egui::Rect::from_min_size(
+            top_left + egui::vec2(SQUARE_SIZE * file as f32, SQUARE_SIZE * (7 - rank) as f32),
+            egui::vec2(SQUARE_SIZE, SQUARE_SIZE),
         )
     }
 
     fn pos_to_square(top_left: egui::Pos2, pos: egui::Pos2) -> Option<Square> {
         let relative = pos - top_left;
-        if relative.x < 0.0 || relative.y < 0.0 || relative.x >= SQUARE_SIZE * 8.0 || relative.y >= SQUARE_SIZE * 8.0 {
+        if relative.x < 0.0
+            || relative.y < 0.0
+            || relative.x >= SQUARE_SIZE * 8.0
+            || relative.y >= SQUARE_SIZE * 8.0
+        {
             return None;
         }
         let file = (relative.x / SQUARE_SIZE) as usize;
@@ -84,16 +93,21 @@ impl ChessApp {
         for row in (0..8usize).rev() {
             for col in 0..8usize {
                 let rect = Self::square_rect(top_left, row, col);
-                painter.rect_filled(rect,
+                painter.rect_filled(
+                    rect,
                     0.0,
                     if (row + col) % 2 == 1 {
                         LIGHT_SQUARE
                     } else {
                         DARK_SQUARE
-                    }
+                    },
                 );
-                if let Some(piece) = self.game.board.get(Square { rank: row, file: col }) {
-                        painter.text(rect.center(),
+                if let Some(piece) = self.game.board.get(Square {
+                    rank: row,
+                    file: col,
+                }) {
+                    painter.text(
+                        rect.center(),
                         egui::Align2::CENTER_CENTER,
                         piece.to_string(),
                         egui::FontId::proportional(SQUARE_SIZE),
@@ -109,49 +123,59 @@ impl ChessApp {
 
         if let Some(selected) = self.selected {
             let rect = Self::square_rect(top_left, selected.rank, selected.file);
-            painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 14.0, SELECTION_COLOR), egui::StrokeKind::Inside,);
+            painter.rect_stroke(
+                rect,
+                0.0,
+                Stroke::new(SQUARE_SIZE / 14.0, SELECTION_COLOR),
+                egui::StrokeKind::Inside,
+            );
 
             let possible_captures = self.game.all_captures();
             for mv in possible_captures {
                 if mv.from == selected {
                     let rect = Self::square_rect(top_left, mv.to.rank, mv.to.file);
-                    painter.rect_stroke(rect, 0.0, Stroke::new(SQUARE_SIZE / 30.0, CAPTURES_COLOR), egui::StrokeKind::Inside,);
+                    painter.rect_stroke(
+                        rect,
+                        0.0,
+                        Stroke::new(SQUARE_SIZE / 30.0, CAPTURES_COLOR),
+                        egui::StrokeKind::Inside,
+                    );
                 }
             }
         }
 
-        if response.clicked() && !self.game.is_won() && !self.game.is_stuck() {
-            if let Some(pos) = response.interact_pointer_pos() {
-                if let Some(sq) = Self::pos_to_square(top_left, pos) {
-                    match self.selected {
-                        None => {
-                            if self.game.board.get(sq).is_some() {
-                                self.selected = Some(sq);
-                            }
-                        },
-                        Some(from) => {
-                            if sq == from {
+        if response.clicked()
+            && !self.game.is_won()
+            && !self.game.is_stuck()
+            && let Some(pos) = response.interact_pointer_pos()
+            && let Some(sq) = Self::pos_to_square(top_left, pos)
+        {
+            match self.selected {
+                None => {
+                    if self.game.board.get(sq).is_some() {
+                        self.selected = Some(sq);
+                    }
+                }
+                Some(from) => {
+                    if sq == from {
+                        self.selected = None;
+                        self.message.clear();
+                    } else {
+                        match self.game.apply_move(Move { from, to: sq }) {
+                            Ok(_) => {
                                 self.selected = None;
                                 self.message.clear();
-                            } else {
-                                match self.game.apply_move(Move {from, to: sq}) {
-                                    Ok(_) => {
-                                        self.selected = None;
-                                        self.message.clear();
-                                    },
+                            }
 
-                                    Err(e) => {
-                                        self.message = e.to_string();
-                                    }
-                                }
+                            Err(e) => {
+                                self.message = e.to_string();
                             }
                         }
                     }
-                };
-            };
+                }
+            }
         }
     }
-
 }
 
 fn main() -> eframe::Result {
@@ -163,13 +187,13 @@ fn main() -> eframe::Result {
         Box::new(|cc| {
             let mut fonts = egui::FontDefinitions::default();
 
-            fonts.font_data.insert("chess_font".to_owned(),
-                egui::FontData::from_static(
-                    include_bytes!("../assets/DejaVuSans.ttf")
-                ).into(),
+            fonts.font_data.insert(
+                "chess_font".to_owned(),
+                egui::FontData::from_static(include_bytes!("../assets/DejaVuSans.ttf")).into(),
             );
 
-            fonts.families
+            fonts
+                .families
                 .get_mut(&egui::FontFamily::Proportional)
                 .unwrap()
                 .insert(0, "chess_font".to_owned());
@@ -181,7 +205,7 @@ fn main() -> eframe::Result {
                 selected: None,
                 message: "".to_string(),
             }))
-        })
+        }),
     )
 }
 
@@ -195,7 +219,7 @@ mod tests {
 
         for rank in 0..8 {
             for file in 0..8 {
-                let original = Square { rank, file};
+                let original = Square { rank, file };
                 let rect = ChessApp::square_rect(top_left, rank, file);
                 let result = ChessApp::pos_to_square(top_left, rect.center());
 
@@ -208,11 +232,47 @@ mod tests {
     fn pos_to_square_off_board_test() {
         let top_left = egui::Pos2::new(100.0, 100.0);
 
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 9.0)), None);
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 3.0)), None);
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 3.0, SQUARE_SIZE * 9.0)), None);
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 0.0, SQUARE_SIZE * 0.0 - 1.0)), None);
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 0.0 - 1.0, SQUARE_SIZE * 0.0)), None);
-        assert_eq!(ChessApp::pos_to_square(top_left, top_left + egui::Vec2::new(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0)), None);
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 9.0)
+            ),
+            None
+        );
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 9.0, SQUARE_SIZE * 3.0)
+            ),
+            None
+        );
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 3.0, SQUARE_SIZE * 9.0)
+            ),
+            None
+        );
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 0.0, SQUARE_SIZE * 0.0 - 1.0)
+            ),
+            None
+        );
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 0.0 - 1.0, SQUARE_SIZE * 0.0)
+            ),
+            None
+        );
+        assert_eq!(
+            ChessApp::pos_to_square(
+                top_left,
+                top_left + egui::Vec2::new(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0)
+            ),
+            None
+        );
     }
 }

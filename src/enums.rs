@@ -1,6 +1,5 @@
 use std::fmt::{self};
 
-
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
     King,
@@ -32,10 +31,19 @@ impl fmt::Display for MoveError {
 impl fmt::Display for PlacingError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            PlacingError::BadPieceLetter => write!(f, "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those."),
+            PlacingError::BadPieceLetter => write!(
+                f,
+                "Not a valid piece letter, only acceptable letters are K, Q, N, B, R, P and lowercase versions of those."
+            ),
             PlacingError::BadSquare => write!(f, "Not a valid square to place a piece at."),
-            PlacingError::SharedSquare => write!(f, "Two pieces can not occupy the same square in the same time."),
-            PlacingError::BadFormat => write!(f, "Not a valid format for placing a piece, valid format should look like: \"Qe3 ra5\"."),
+            PlacingError::SharedSquare => write!(
+                f,
+                "Two pieces can not occupy the same square in the same time."
+            ),
+            PlacingError::BadFormat => write!(
+                f,
+                "Not a valid format for placing a piece, valid format should look like: \"Qe3 ra5\"."
+            ),
         }
     }
 }
@@ -51,7 +59,9 @@ pub enum SquareError {
 impl fmt::Display for SquareError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            SquareError::BadFile => write!(f, "File is not correct, must be a-h upper or lowercase"),
+            SquareError::BadFile => {
+                write!(f, "File is not correct, must be a-h upper or lowercase")
+            }
             SquareError::BadRank => write!(f, "Rank is not correct, must be 1-8"),
             SquareError::OffBoard => write!(f, "The square is off the board"),
             SquareError::WrongFormat => write!(f, "Not a correct format for the square"),
@@ -86,7 +96,9 @@ impl fmt::Display for ParsingMoveError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ParsingMoveError::BadSquare(e) => write!(f, "{e}"),
-            ParsingMoveError::WrongFormat => write!(f, "Not a valid format, should be similar to: a1 b2")
+            ParsingMoveError::WrongFormat => {
+                write!(f, "Not a valid format, should be similar to: a1 b2")
+            }
         }
     }
 }

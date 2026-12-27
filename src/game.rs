@@ -15,7 +15,10 @@ impl Game {
     }
 
     pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
-        self.board.apply_move(mv)
+        let previous_board = self.board.clone();
+        self.board.apply_move(mv)?;
+        self.history.push(previous_board);
+        Ok(())
     }
 
     pub fn all_captures(&self) -> Vec<Move> {

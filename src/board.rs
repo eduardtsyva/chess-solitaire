@@ -5,10 +5,11 @@ use super::enums::PlacingError;
 use super::moves::Move;
 use super::piece::Piece;
 use super::square::Square;
+use std::collections::HashSet;
 use std::fmt::{self};
 use std::str::FromStr;
 
-#[derive(Debug, Clone, PartialEq, Copy)]
+#[derive(Debug, Clone, PartialEq, Copy, Eq, Hash)]
 pub struct Board {
     squares: [[Option<Piece>; 8]; 8],
 }
@@ -56,8 +57,11 @@ impl Board {
         legal_captures
     }
 
-    pub fn solve(&mut self) -> Option<Vec<Move>> {
+    fn solve_recursive(&mut self, unsolvable: &mut HashSet<Board>) -> Option<Vec<Move>> {
         let original_board = *self;
+        if unsolvable.contains(self) {
+            return None;
+        }
         let mut sequence: Vec<Move> = Vec::new();
         let captures = self.all_captures();
         if self.piece_count() > 1 && captures.is_empty() {
@@ -66,9 +70,15 @@ impl Board {
         if self.piece_count() == 1 {
             return Some(Vec::new());
         }
+
+        if captures.is_empty() {
+            unsolvable.insert(*self);
+            return None;
+        }
+
         for mv in captures {
             self.apply_move(mv).unwrap();
-            let result = self.solve();
+            let result = self.solve_recursive(unsolvable);
             if let Some(mut res) = result {
                 sequence.push(mv);
                 sequence.append(&mut res);
@@ -77,7 +87,13 @@ impl Board {
             }
             *self = original_board;
         }
+        unsolvable.insert(*self);
         None
+    }
+
+    pub fn solve(&mut self) -> Option<Vec<Move>> {
+        let mut unsolvable = HashSet::new();
+        self.solve_recursive(&mut unsolvable)
     }
 
     pub fn piece_count(&self) -> usize {

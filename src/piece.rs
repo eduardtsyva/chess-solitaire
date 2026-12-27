@@ -2,7 +2,7 @@ use super::enums::Color;
 use super::enums::Kind;
 use std::fmt;
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Piece {
     pub kind: Kind,
     pub color: Color,

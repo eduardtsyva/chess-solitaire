@@ -25,6 +25,20 @@ impl eframe::App for ChessApp {
         // ui.label(self.game.board.to_string());
 
         self.draw_board(ui);
+
+        if ui.button("Undo").clicked() {
+            if self.game.undo() {
+                self.selected = None;
+                self.message.clear();
+            }
+        }
+
+        if ui.button("Restart").clicked() {
+            self.game.restart();
+            self.selected = None;
+            self.message.clear();
+        }
+
         if !self.message.is_empty() {
             ui.label(egui::RichText::new(&self.message).color(MESSAGE_COLOR).size(18.0));
         }

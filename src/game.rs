@@ -61,6 +61,13 @@ impl Game {
         }
         false
     }
+
+    pub fn restart(& mut self) {
+        if !self.history.is_empty() {
+            self.board = self.history[0].clone();
+            self.history.clear();
+        }
+    }
 }
 
 #[cfg(test)]

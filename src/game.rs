@@ -6,11 +6,12 @@ use super::square::Square;
 
 pub struct Game {
     pub board: Board,
+    history: Vec<Board>,
 }
 
 impl Game {
     pub fn new(board: Board) -> Self {
-        Game { board }
+        Game { board, history: Vec::new() }
     }
 
     pub fn apply_move(&mut self, mv: Move) -> Result<(), MoveError> {
@@ -86,7 +87,7 @@ mod tests {
     #[test]
     fn all_captures_test() {
         let board = king_and_pawns_setup();
-        let game = Game {board};
+        let game = Game::new(board);
         assert_eq!(game.all_captures().len(), 2);
         assert_eq!(game.all_captures().contains(&mv(3, 3, 4, 4)), true);
         assert_eq!(game.all_captures().contains(&mv(4, 4, 3, 3)), true);
@@ -100,7 +101,7 @@ mod tests {
         let mut board = Board::new();
         let king = Piece {kind: Kind::King, color: Color::Black};
         board.set(Square { rank: 3, file: 2 }, king);
-        let game = Game {board};
+        let game = Game::new(board);
         assert_eq!(game.is_won(), true);
         assert_eq!(game.is_stuck(), false);
         assert_eq!(game.is_empty(), false);
@@ -112,7 +113,7 @@ mod tests {
         let king = Piece {kind: Kind::King, color: Color::Black};
         board.set(Square { rank: 3, file: 2 }, king);
         board.set(Square { rank: 5, file: 5 }, king);
-        let game = Game {board};
+        let game = Game::new(board);
         assert_eq!(game.is_won(), false);
         assert_eq!(game.is_stuck(), true);
         assert_eq!(game.is_empty(), false);
@@ -121,7 +122,7 @@ mod tests {
     #[test]
     fn empty_board() {
         let board = Board::new();
-        let game = Game {board};
+        let game = Game::new(board);
         assert_eq!(game.is_empty(), true);
         assert_eq!(game.is_won(), false);
         assert_eq!(game.is_stuck(), false);
@@ -130,7 +131,7 @@ mod tests {
     #[test]
     fn load_board_empty_board() {
         let board = Board::from_str("").unwrap();
-        let game = Game {board};
+        let game = Game::new(board);
         assert_eq!(game.is_empty(), true);
     }
 }

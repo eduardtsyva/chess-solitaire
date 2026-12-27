@@ -5,7 +5,7 @@ use chess_solitaire::board::Board;
 use chess_solitaire::moves::Move;
 
 fn main() -> io::Result<()> {
-    let mut game = Game {board: Board::from_str("Ra1 pa5 nb7").expect("valid puzzle")};
+    let mut game = Game::new(Board::from_str("Ra1 pa5 nb7").expect("valid puzzle"));
     loop {
         print!("{}", &game.board);
         if game.is_won() {

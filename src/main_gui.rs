@@ -133,7 +133,6 @@ impl ChessApp {
                             }
                         }
                     }
-                    println!("Clicked square: {} {}", sq.rank, sq.file);
                 };
             };
         }
@@ -166,7 +165,7 @@ fn main() -> eframe::Result {
             Ok(Box::new(ChessApp {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
                 selected: None,
-                message: "All good".to_string(),
+                message: "".to_string(),
             }))
         })
     )

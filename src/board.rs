@@ -969,4 +969,30 @@ mod tests {
         let board = Board::from_str("Ra1 pa5 kh8").unwrap();
         assert_eq!(board.solve(), None);
     }
+
+    #[test]
+    fn solve_not_changing_board() {
+        let board = Board::from_str("Ra1 pa5 nb7").unwrap();
+        let original = board.clone();
+        let _ = board.solve();
+
+        assert_eq!(original, board);
+    }
+
+    #[test]
+    fn solve_empty_board() {
+        let board = Board::new();
+        assert_eq!(board.solve(), None);
+    }
+
+    #[test]
+    fn solve_backtracking_test() {
+        let mut board = Board::from_str("Ra1 ra3 bc3").unwrap();
+        let solution = board.solve().unwrap();
+        assert_eq!(solution.len(), 2);
+        for mv in solution {
+            let _ = board.apply_move(mv);
+        }
+        assert!(board.piece_count() == 1);
+    }
 }

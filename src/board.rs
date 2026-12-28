@@ -62,24 +62,20 @@ impl Board {
         if unsolvable.contains(self) {
             return None;
         }
-        let mut sequence: Vec<Move> = Vec::new();
         let captures = self.all_captures();
-        if self.piece_count() > 1 && captures.is_empty() {
-            return None;
-        }
         if self.piece_count() == 1 {
             return Some(Vec::new());
         }
-
         if captures.is_empty() {
             unsolvable.insert(*self);
             return None;
         }
 
         for mv in captures {
-            self.apply_move(mv).unwrap();
+            self.apply_move(mv).expect("captures come from all_captures");
             let result = self.solve_recursive(unsolvable);
             if let Some(mut res) = result {
+                let mut sequence = Vec::new();
                 sequence.push(mv);
                 sequence.append(&mut res);
                 *self = original_board;
@@ -91,9 +87,10 @@ impl Board {
         None
     }
 
-    pub fn solve(&mut self) -> Option<Vec<Move>> {
+    pub fn solve(&self) -> Option<Vec<Move>> {
         let mut unsolvable = HashSet::new();
-        self.solve_recursive(&mut unsolvable)
+        let mut copy = *self;
+        copy.solve_recursive(&mut unsolvable)
     }
 
     pub fn piece_count(&self) -> usize {
@@ -962,14 +959,14 @@ mod tests {
 
     #[test]
     fn solve_test_successful_1_piece() {
-        let mut board = Board::from_str("Ra1").unwrap();
+        let board = Board::from_str("Ra1").unwrap();
         let result = board.solve().unwrap();
         assert_eq!(result.len(), 0);
     }
 
     #[test]
     fn solve_test_no_solution() {
-        let mut board = Board::from_str("Ra1 pa5 kh8").unwrap();
+        let board = Board::from_str("Ra1 pa5 kh8").unwrap();
         assert_eq!(board.solve(), None);
     }
 }

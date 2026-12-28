@@ -171,7 +171,7 @@ impl ChessApp {
         }
     }
 
-    fn show_hint(&mut self, painter: egui::Painter, top_left: egui::Pos2) {
+    fn show_hint(&self, painter: egui::Painter, top_left: egui::Pos2) {
         if let Some(hint) = self.hint {
             let from = Self::square_rect(top_left, hint.from.rank, hint.from.file);
             let to = Self::square_rect(top_left, hint.to.rank, hint.to.file);

@@ -33,9 +33,11 @@ impl eframe::App for ChessApp {
             if ui.button("Undo").clicked() && self.game.undo() {
                 self.selected = None;
                 self.message.clear();
+                self.hint = None;
             }
 
             if ui.button("Restart").clicked() {
+                self.hint = None;
                 self.game.restart();
                 self.selected = None;
                 self.message.clear();
@@ -159,7 +161,7 @@ impl ChessApp {
             }
         }
 
-        self.show_hint(painter, top_left);
+        self.show_hint(&painter, top_left);
 
         if response.clicked()
             && !self.game.is_won()
@@ -171,7 +173,7 @@ impl ChessApp {
         }
     }
 
-    fn show_hint(&self, painter: egui::Painter, top_left: egui::Pos2) {
+    fn show_hint(&self, painter: &egui::Painter, top_left: egui::Pos2) {
         if let Some(hint) = self.hint {
             let from = Self::square_rect(top_left, hint.from.rank, hint.from.file);
             let to = Self::square_rect(top_left, hint.to.rank, hint.to.file);

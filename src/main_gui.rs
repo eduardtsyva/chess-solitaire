@@ -11,12 +11,15 @@ const DARK_PIECE: egui::Color32 = egui::Color32::from_rgb(35, 30, 25);
 const SELECTION_COLOR: egui::Color32 = egui::Color32::from_rgb(194, 194, 194);
 const MESSAGE_COLOR: egui::Color32 = egui::Color32::from_rgb(253, 83, 83);
 const CAPTURES_COLOR: egui::Color32 = egui::Color32::from_rgb(83, 253, 86);
+const HINT_FROM_COLOR: egui::Color32 = egui::Color32::from_rgb(170, 110, 230);
+const HINT_TO_COLOR: egui::Color32 = egui::Color32::from_rgb(245, 155, 65);
 
 // #[derive(Default)]
 struct ChessApp {
     game: Game,
     selected: Option<Square>,
     message: String,
+    hint: Option<Move>,
 }
 
 impl eframe::App for ChessApp {
@@ -36,6 +39,18 @@ impl eframe::App for ChessApp {
                 self.game.restart();
                 self.selected = None;
                 self.message.clear();
+            }
+
+            if ui.button("Hint").clicked() {
+                self.selected = None;
+
+                if let Some(solution) = self.game.board.solve() {
+                    self.hint = solution.first().copied();
+                    self.message.clear();
+                } else {
+                    self.hint = None;
+                    self.message = "No winning line from here".to_string();
+                }
             }
         });
 
@@ -144,6 +159,8 @@ impl ChessApp {
             }
         }
 
+        self.show_hint(painter, top_left);
+
         if response.clicked()
             && !self.game.is_won()
             && !self.game.is_stuck()
@@ -154,7 +171,28 @@ impl ChessApp {
         }
     }
 
+    fn show_hint(&mut self, painter: egui::Painter, top_left: egui::Pos2) {
+        if let Some(hint) = self.hint {
+            let from = Self::square_rect(top_left, hint.from.rank, hint.from.file);
+            let to = Self::square_rect(top_left, hint.to.rank, hint.to.file);
+
+            painter.rect_stroke(
+                from,
+                0.0,
+                Stroke::new(SQUARE_SIZE / 12.0, HINT_FROM_COLOR),
+                egui::StrokeKind::Inside,
+            );
+            painter.rect_stroke(
+                to,
+                0.0,
+                Stroke::new(SQUARE_SIZE / 12.0, HINT_TO_COLOR),
+                egui::StrokeKind::Inside,
+            );
+        }
+    }
+
     fn handle_click(&mut self, sq: Square) {
+        self.hint = None;
         match self.selected {
             None => {
                 if self.game.board.get(sq).is_some() {
@@ -208,6 +246,7 @@ fn main() -> eframe::Result {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
                 selected: None,
                 message: "".to_string(),
+                hint: None,
             }))
         }),
     )

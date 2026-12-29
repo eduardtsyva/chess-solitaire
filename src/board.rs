@@ -72,7 +72,8 @@ impl Board {
         }
 
         for mv in captures {
-            self.apply_move(mv).expect("captures come from all_captures");
+            self.apply_move(mv)
+                .expect("captures come from all_captures");
             let result = self.solve_recursive(unsolvable);
             if let Some(mut res) = result {
                 let mut sequence = Vec::new();

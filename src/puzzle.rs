@@ -1,5 +1,5 @@
 use std::collections::HashSet;
-use crate::board::Board;
+use crate::{board::Board, enums::PlacingError};
 use std::str::FromStr;
 
 use serde::Deserialize;
@@ -33,42 +33,49 @@ pub enum Difficulty {
     Hard,
 }
 
-#[derive(Debug, PartialEq)]
+#[derive(Debug)]
 pub enum PuzzleError {
-    JSONParsing,
+    JSONParsing(serde_json::Error),
     UnsupportedBoardSize,
     NotEnoughPieces,
     RepeatedPuzzleId,
-    PiecePlacingParsing,
+    PiecePlacingParsing(PlacingError),
     NotSolvable,
 }
 
-pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
-    if let Ok(pack) = serde_json::from_str::<PuzzlePack>(s) {
-        let mut ids_seen: HashSet<String> = HashSet::new();
-        for puz in &pack.puzzles {
-            if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
-                return Err(PuzzleError::UnsupportedBoardSize);
-            }
-            if puz.pieces.len() < 2 {
-                return Err(PuzzleError::NotEnoughPieces);
-            }
-            if ids_seen.contains(&puz.puzzle_id) {
-                return Err(PuzzleError::RepeatedPuzzleId);
-            }
-            let pieces_str = puz.pieces.join(" ");
-            let Ok(board) = Board::from_str(&pieces_str) else {
-                return Err(PuzzleError::PiecePlacingParsing);
-            };
-            if board.solve().is_none() {
-                return Err(PuzzleError::NotSolvable);
-            }
-            ids_seen.insert(puz.puzzle_id.clone());
-        }
-        return Ok(pack);
-    } else {
-        return Err(PuzzleError::JSONParsing);
+impl From<PlacingError> for PuzzleError {
+    fn from(error: PlacingError) -> Self {
+        PuzzleError::PiecePlacingParsing(error)
     }
+}
+
+impl From<serde_json::Error> for PuzzleError {
+    fn from(error: serde_json::Error) -> Self {
+        PuzzleError::JSONParsing(error)
+    }
+}
+
+pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
+    let pack = serde_json::from_str::<PuzzlePack>(s)?;
+    let mut ids_seen: HashSet<String> = HashSet::new();
+    for puz in &pack.puzzles {
+        if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
+            return Err(PuzzleError::UnsupportedBoardSize);
+        }
+        if puz.pieces.len() < 2 {
+            return Err(PuzzleError::NotEnoughPieces);
+        }
+        if ids_seen.contains(&puz.puzzle_id) {
+            return Err(PuzzleError::RepeatedPuzzleId);
+        }
+        let pieces_str = puz.pieces.join(" ");
+        let board = Board::from_str(&pieces_str)?;
+        if board.solve().is_none() {
+            return Err(PuzzleError::NotSolvable);
+        }
+        ids_seen.insert(puz.puzzle_id.clone());
+    }
+    return Ok(pack);
 }
 
 #[cfg(test)]

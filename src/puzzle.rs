@@ -4,14 +4,14 @@ use std::str::FromStr;
 
 use serde::Deserialize;
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq)]
 pub struct PuzzlePack {
     version: u32,
     pack_name: String,
     puzzles: Vec<Puzzle>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq)]
 pub struct Puzzle {
     puzzle_id: String,
     difficulty: Difficulty,
@@ -19,7 +19,7 @@ pub struct Puzzle {
     board_size: BoardSize,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Deserialize, PartialEq)]
 pub struct BoardSize {
     pub rows: usize,
     pub cols: usize,
@@ -45,7 +45,7 @@ pub enum PuzzleError {
 
 pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
     if let Ok(pack) = serde_json::from_str::<PuzzlePack>(s) {
-        let ids_seen: HashSet<String> = HashSet::new();
+        let mut ids_seen: HashSet<String> = HashSet::new();
         for puz in &pack.puzzles {
             if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
                 return Err(PuzzleError::UnsupportedBoardSize);
@@ -63,6 +63,7 @@ pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
             if board.solve().is_none() {
                 return Err(PuzzleError::NotSolvable);
             }
+            ids_seen.insert(puz.puzzle_id.clone());
         }
         return Ok(pack);
     } else {
@@ -119,6 +120,117 @@ mod tests {
         "#;
 
         let result = json_loader(bad_json_pack);
-        assert!(result.is_err());
+        assert_eq!(result, Err(PuzzleError::JSONParsing));
+    }
+
+    #[test]
+    fn loader_test_invalid_board_size() {
+        let bad_json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Pack",
+            "puzzles": [
+                {
+                    "puzzle_id": "001",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1", "pa5"],
+                    "board_size": { "rows": 9, "cols": 8}
+                }
+            ]
+        }
+        "#;
+        
+        let result = json_loader(bad_json_pack);
+        assert_eq!(result, Err(PuzzleError::UnsupportedBoardSize));
+    }
+
+    #[test]
+    fn loader_test_invalid_pieces_amount() {
+        let bad_json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Pack",
+            "puzzles": [
+                {
+                    "puzzle_id": "001",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1"],
+                    "board_size": { "rows": 8, "cols": 8}
+                }
+            ]
+        }
+        "#;
+        
+        let result = json_loader(bad_json_pack);
+        assert_eq!(result, Err(PuzzleError::NotEnoughPieces));
+    }
+
+    #[test]
+    fn loader_test_invalid_same_id() {
+        let bad_json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Pack",
+            "puzzles": [
+                {
+                    "puzzle_id": "001",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1", "pa5"],
+                    "board_size": { "rows": 8, "cols": 8}
+                },
+                {
+                    "puzzle_id": "001",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1", "pa5"],
+                    "board_size": { "rows": 8, "cols": 8}
+                }
+            ]
+        }
+        "#;
+        
+        let result = json_loader(bad_json_pack);
+        assert_eq!(result, Err(PuzzleError::RepeatedPuzzleId));
+    }
+
+    #[test]
+    fn deserialization_test_invalid_pieces_placing() {
+        let bad_json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Bad Pack",
+            "puzzles": [
+                {
+                    "puzzle_id": "991",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1", "pa1"],
+                    "board_size": { "rows": 8, "cols": 8}
+                }
+            ]
+        }
+        "#;
+
+        let result = json_loader(bad_json_pack);
+        assert_eq!(result, Err(PuzzleError::PiecePlacingParsing));
+    }
+
+    #[test]
+    fn deserialization_test_invalid_unsolvable() {
+        let bad_json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Bad Pack",
+            "puzzles": [
+                {
+                    "puzzle_id": "991",
+                    "difficulty": "easy",
+                    "pieces": ["Ra1", "pb5"],
+                    "board_size": { "rows": 8, "cols": 8}
+                }
+            ]
+        }
+        "#;
+
+        let result = json_loader(bad_json_pack);
+        assert_eq!(result, Err(PuzzleError::NotSolvable));
     }
 }

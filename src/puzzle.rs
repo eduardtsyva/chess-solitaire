@@ -1,3 +1,7 @@
+use std::collections::HashSet;
+use crate::board::Board;
+use std::str::FromStr;
+
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
@@ -17,8 +21,8 @@ pub struct Puzzle {
 
 #[derive(Debug, Deserialize)]
 pub struct BoardSize {
-    rows: usize,
-    cols: usize,
+    pub rows: usize,
+    pub cols: usize,
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
@@ -29,8 +33,41 @@ pub enum Difficulty {
     Hard,
 }
 
-pub fn json_loader(s: &str) -> Result<PuzzlePack, serde_json::Error> {
-    serde_json::from_str::<PuzzlePack>(s)
+#[derive(Debug, PartialEq)]
+pub enum PuzzleError {
+    JSONParsing,
+    UnsupportedBoardSize,
+    NotEnoughPieces,
+    RepeatedPuzzleId,
+    PiecePlacingParsing,
+    NotSolvable,
+}
+
+pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
+    if let Ok(pack) = serde_json::from_str::<PuzzlePack>(s) {
+        let ids_seen: HashSet<String> = HashSet::new();
+        for puz in &pack.puzzles {
+            if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
+                return Err(PuzzleError::UnsupportedBoardSize);
+            }
+            if puz.pieces.len() < 2 {
+                return Err(PuzzleError::NotEnoughPieces);
+            }
+            if ids_seen.contains(&puz.puzzle_id) {
+                return Err(PuzzleError::RepeatedPuzzleId);
+            }
+            let pieces_str = puz.pieces.join(" ");
+            let Ok(board) = Board::from_str(&pieces_str) else {
+                return Err(PuzzleError::PiecePlacingParsing);
+            };
+            if board.solve().is_none() {
+                return Err(PuzzleError::NotSolvable);
+            }
+        }
+        return Ok(pack);
+    } else {
+        return Err(PuzzleError::JSONParsing);
+    }
 }
 
 #[cfg(test)]

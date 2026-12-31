@@ -1,6 +1,7 @@
 use crate::{board::Board, enums::PlacingError};
 use std::collections::HashSet;
 use std::str::FromStr;
+use std::fmt;
 
 use serde::Deserialize;
 
@@ -41,6 +42,19 @@ pub enum PuzzleError {
     RepeatedPuzzleId,
     PiecePlacingParsing(PlacingError),
     NotSolvable,
+}
+
+impl fmt::Display for PuzzleError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", match self {
+            PuzzleError::JSONParsing(e) => "JSON parsing error: {e}",
+            PuzzleError::UnsupportedBoardSize => "Only supported board sizes are: 8x8",
+            PuzzleError::NotEnoughPieces => "Puzzle must contain at least 2 pieces to be eligible",
+            PuzzleError::RepeatedPuzzleId => "Puzzles within the same pack must all have unique ids",
+            PuzzleError::PiecePlacingParsing(e) => "Piece placing error: {e}",
+            PuzzleError::NotSolvable => "Puzzles must have a solution to be eligible",
+        })
+    }
 }
 
 impl From<PlacingError> for PuzzleError {

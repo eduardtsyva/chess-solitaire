@@ -1,5 +1,5 @@
-use std::collections::HashSet;
 use crate::{board::Board, enums::PlacingError};
+use std::collections::HashSet;
 use std::str::FromStr;
 
 use serde::Deserialize;
@@ -127,7 +127,7 @@ mod tests {
         "#;
 
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::JSONParsing));
+        assert!(matches!(result, Err(PuzzleError::JSONParsing(_))));
     }
 
     #[test]
@@ -146,9 +146,9 @@ mod tests {
             ]
         }
         "#;
-        
+
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::UnsupportedBoardSize));
+        assert!(matches!(result, Err(PuzzleError::UnsupportedBoardSize)));
     }
 
     #[test]
@@ -167,9 +167,9 @@ mod tests {
             ]
         }
         "#;
-        
+
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::NotEnoughPieces));
+        assert!(matches!(result, Err(PuzzleError::NotEnoughPieces)))
     }
 
     #[test]
@@ -194,9 +194,9 @@ mod tests {
             ]
         }
         "#;
-        
+
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::RepeatedPuzzleId));
+        assert!(matches!(result, Err(PuzzleError::RepeatedPuzzleId)));
     }
 
     #[test]
@@ -217,7 +217,7 @@ mod tests {
         "#;
 
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::PiecePlacingParsing));
+        assert!(matches!(result, Err(PuzzleError::PiecePlacingParsing(_))));
     }
 
     #[test]
@@ -238,6 +238,6 @@ mod tests {
         "#;
 
         let result = json_loader(bad_json_pack);
-        assert_eq!(result, Err(PuzzleError::NotSolvable));
+        assert!(matches!(result, Err(PuzzleError::NotSolvable)));
     }
 }

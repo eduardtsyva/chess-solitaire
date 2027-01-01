@@ -75,7 +75,7 @@ impl From<serde_json::Error> for PuzzleError {
 
 pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
     let pack = serde_json::from_str::<PuzzlePack>(s)?;
-    let mut ids_seen: HashSet<String> = HashSet::new();
+    let mut ids_seen: HashSet<&str> = HashSet::new();
     for puz in &pack.puzzles {
         if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
             return Err(PuzzleError::UnsupportedBoardSize);
@@ -83,7 +83,7 @@ pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
         if puz.pieces.len() < 2 {
             return Err(PuzzleError::NotEnoughPieces);
         }
-        if ids_seen.contains(&puz.puzzle_id) {
+        if !ids_seen.insert(&puz.puzzle_id) {
             return Err(PuzzleError::RepeatedPuzzleId);
         }
         let pieces_str = puz.pieces.join(" ");
@@ -91,9 +91,8 @@ pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
         if board.solve().is_none() {
             return Err(PuzzleError::NotSolvable);
         }
-        ids_seen.insert(puz.puzzle_id.clone());
     }
-    return Ok(pack);
+    Ok(pack)
 }
 
 #[cfg(test)]
@@ -125,6 +124,23 @@ mod tests {
         assert_eq!(pack.puzzles[0].puzzle_id, "001");
         assert_eq!(pack.puzzles[0].difficulty, Difficulty::Easy);
         assert_eq!(pack.puzzles[0].pieces[0], "Ra1");
+    }
+
+    #[test]
+    fn deserialization_test_successful_empty_pack() {
+        let json_pack = r#"
+        {
+            "version": 1,
+            "pack_name": "Pack",
+            "puzzles": []
+        }
+        "#;
+
+        let pack: PuzzlePack = json_loader(json_pack).expect("Failed to deserialize the pack");
+
+        assert_eq!(pack.version, 1);
+        assert_eq!(pack.pack_name, "Pack");
+        assert_eq!(pack.puzzles.len(), 0);
     }
 
     #[test]

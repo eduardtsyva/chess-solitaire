@@ -6,6 +6,12 @@ use std::str::FromStr;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize, PartialEq)]
+pub struct RawPuzzlePack {
+    version: u32,
+    pack_name: String,
+    puzzles: Vec<RawPuzzle>,
+}
+
 pub struct PuzzlePack {
     version: u32,
     pack_name: String,
@@ -13,11 +19,17 @@ pub struct PuzzlePack {
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
-pub struct Puzzle {
+pub struct RawPuzzle {
     puzzle_id: String,
     difficulty: Difficulty,
     pieces: Vec<String>,
     board_size: BoardSize,
+}
+
+pub struct Puzzle {
+    puzzle_id: String,
+    difficulty: Difficulty,
+    board: Board,
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
@@ -26,7 +38,7 @@ pub struct BoardSize {
     pub cols: usize,
 }
 
-#[derive(Debug, Deserialize, PartialEq)]
+#[derive(Debug, Deserialize, PartialEq, Clone)]
 #[serde(rename_all = "snake_case")]
 pub enum Difficulty {
     Easy,
@@ -73,10 +85,19 @@ impl From<serde_json::Error> for PuzzleError {
     }
 }
 
-pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
-    let pack = serde_json::from_str::<PuzzlePack>(s)?;
+fn deserialization(s: &str) -> Result<RawPuzzlePack, PuzzleError> {
+    let pack = serde_json::from_str::<RawPuzzlePack>(s)?;
+    Ok(pack)
+}
+
+fn validation(raw_puzzle_pack: RawPuzzlePack) -> Result<PuzzlePack, PuzzleError> {
     let mut ids_seen: HashSet<&str> = HashSet::new();
-    for puz in &pack.puzzles {
+    let mut puzzle_pack = PuzzlePack {
+        version: raw_puzzle_pack.version,
+        pack_name: raw_puzzle_pack.pack_name,
+        puzzles: Vec::new(),
+    };
+    for puz in &raw_puzzle_pack.puzzles {
         if puz.board_size.rows != 8 || puz.board_size.cols != 8 {
             return Err(PuzzleError::UnsupportedBoardSize);
         }
@@ -91,8 +112,19 @@ pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
         if board.solve().is_none() {
             return Err(PuzzleError::NotSolvable);
         }
+        let puzzle = Puzzle {
+            puzzle_id: puz.puzzle_id.clone(),
+            difficulty: puz.difficulty.clone(),
+            board,
+        };
+        puzzle_pack.puzzles.push(puzzle);
     }
-    Ok(pack)
+    Ok(puzzle_pack)
+}
+
+pub fn json_loader(s: &str) -> Result<PuzzlePack, PuzzleError> {
+    let raw_puzzle_pack = deserialization(s)?;
+    validation(raw_puzzle_pack)
 }
 
 #[cfg(test)]
@@ -116,7 +148,8 @@ mod tests {
         }
         "#;
 
-        let pack: PuzzlePack = json_loader(json_pack).expect("Failed to deserialize the pack");
+        let pack: RawPuzzlePack =
+            deserialization(json_pack).expect("Failed to deserialize the pack");
 
         assert_eq!(pack.version, 1);
         assert_eq!(pack.pack_name, "Pack");

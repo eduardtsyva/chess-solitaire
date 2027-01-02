@@ -223,6 +223,20 @@ impl ChessApp {
             }
         }
     }
+
+    fn load_puzzle(&mut self, index: usize) {
+        let Some(pack) = &self.puzzle_pack else {
+            return;
+        };
+        let Some(puzzle) = pack.puzzles.get(index) else {
+            return;
+        };
+        self.game = Game::new(puzzle.board.clone());
+        self.current_puzzle = index;
+        self.selected = None;
+        self.hint = None;
+        self.message.clear();
+    }
 }
 
 fn main() -> eframe::Result {
@@ -252,14 +266,17 @@ fn main() -> eframe::Result {
                 Err(err) => (None, format!("Failed to load puzzles: {err}")),
             };
 
-            Ok(Box::new(ChessApp {
+            let mut app = ChessApp {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
                 puzzle_pack: puzzle_pack,
                 current_puzzle: 0,
                 selected: None,
                 message: message,
                 hint: None,
-            }))
+            };
+
+            app.load_puzzle(0);
+            Ok(Box::new(app))
         }),
     )
 }

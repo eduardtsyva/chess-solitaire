@@ -15,7 +15,7 @@ struct RawPuzzlePack {
 pub struct PuzzlePack {
     version: u32,
     pack_name: String,
-    puzzles: Vec<Puzzle>,
+    pub puzzles: Vec<Puzzle>,
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
@@ -29,7 +29,7 @@ struct RawPuzzle {
 pub struct Puzzle {
     puzzle_id: String,
     difficulty: Difficulty,
-    board: Board,
+    pub board: Board,
 }
 
 #[derive(Debug, Deserialize, PartialEq)]

@@ -1,7 +1,9 @@
 use std::str::FromStr;
 
-use chess_solitaire::{board::Board, enums::Color, game::Game, moves::Move, square::Square};
+use chess_solitaire::{board::Board, enums::Color, game::Game, moves::Move, square::Square, puzzle};
 use eframe::egui::{self, Stroke};
+
+const STARTER_PACK_JSON: &str = include_str!("../assets/puzzles/starter.json");
 
 const SQUARE_SIZE: f32 = 64.0;
 const LIGHT_SQUARE: egui::Color32 = egui::Color32::from_rgb(234, 210, 172);
@@ -14,9 +16,10 @@ const CAPTURES_COLOR: egui::Color32 = egui::Color32::from_rgb(83, 253, 86);
 const HINT_FROM_COLOR: egui::Color32 = egui::Color32::from_rgb(170, 110, 230);
 const HINT_TO_COLOR: egui::Color32 = egui::Color32::from_rgb(245, 155, 65);
 
-// #[derive(Default)]
 struct ChessApp {
     game: Game,
+    puzzle_pack: Option<puzzle::PuzzlePack>,
+    current_puzzle: usize,
     selected: Option<Square>,
     message: String,
     hint: Option<Move>,
@@ -244,10 +247,17 @@ fn main() -> eframe::Result {
 
             cc.egui_ctx.set_fonts(fonts);
 
+            let (puzzle_pack, message) = match puzzle::json_loader(STARTER_PACK_JSON) {
+                Ok(pack) => (Some(pack), String::new()),
+                Err(err) => (None, format!("Failed to load puzzles: {err}")),
+            };
+
             Ok(Box::new(ChessApp {
                 game: Game::new(Board::from_str("Ra1 pa5 nb7").expect("Invalid starting board")),
+                puzzle_pack: puzzle_pack,
+                current_puzzle: 0,
                 selected: None,
-                message: "".to_string(),
+                message: message,
                 hint: None,
             }))
         }),

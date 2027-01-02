@@ -69,6 +69,31 @@ impl eframe::App for ChessApp {
                     }
                 }
             }
+
+            let mut selected_index = self.current_puzzle;
+
+            if let Some(pack) = &self.puzzle_pack {
+                egui::ComboBox::from_label("Puzzle")
+                    .selected_text(
+                        pack.puzzles
+                            .get(self.current_puzzle)
+                            .map(|p| p.puzzle_id.as_str())
+                            .unwrap_or("Select puzzle")
+                    )
+                    .show_ui(ui, |ui| {
+                        for (index, puzzle) in pack.puzzles.iter().enumerate() {
+                            ui.selectable_value(
+                                &mut selected_index,
+                                index,
+                                &puzzle.puzzle_id,
+                            );
+                        }
+                    });
+            }
+
+            if selected_index != self.current_puzzle {
+                self.load_puzzle(selected_index);
+            }
         });
 
         if !self.message.is_empty() {

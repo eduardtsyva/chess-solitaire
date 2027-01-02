@@ -27,7 +27,7 @@ struct RawPuzzle {
 }
 
 pub struct Puzzle {
-    puzzle_id: String,
+    pub puzzle_id: String,
     difficulty: Difficulty,
     pub board: Board,
 }

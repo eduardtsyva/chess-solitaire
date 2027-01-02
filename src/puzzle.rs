@@ -6,7 +6,7 @@ use std::str::FromStr;
 use serde::Deserialize;
 
 #[derive(Debug, Deserialize, PartialEq)]
-pub struct RawPuzzlePack {
+struct RawPuzzlePack {
     version: u32,
     pack_name: String,
     puzzles: Vec<RawPuzzle>,
@@ -19,7 +19,7 @@ pub struct PuzzlePack {
 }
 
 #[derive(Debug, Deserialize, PartialEq)]
-pub struct RawPuzzle {
+struct RawPuzzle {
     puzzle_id: String,
     difficulty: Difficulty,
     pieces: Vec<String>,
@@ -327,5 +327,16 @@ mod tests {
 
         let result = json_loader(bad_json_pack);
         assert!(matches!(result, Err(PuzzleError::NotSolvable)));
+    }
+
+    #[test]
+    fn starter_pack_loads() {
+        let json = include_str!("../assets/puzzles/starter.json");
+
+        let pack = json_loader(json).unwrap();
+
+        assert_eq!(pack.version, 1);
+        assert_eq!(pack.pack_name, "Starter Pack");
+        assert_eq!(pack.puzzles.len(), 1);
     }
 }

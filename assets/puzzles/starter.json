@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "pack_name": "Starter Pack",
+  "puzzles": [
+    {
+      "puzzle_id": "starter_001",
+      "difficulty": "easy",
+      "pieces": [
+        "Ra1",
+        "Nb3"
+      ],
+      "board_size": {
+        "rows": 8,
+        "cols": 8
+      }
+    }
+  ]
+}

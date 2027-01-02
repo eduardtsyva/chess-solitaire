@@ -1,6 +1,8 @@
 use std::str::FromStr;
 
-use chess_solitaire::{board::Board, enums::Color, game::Game, moves::Move, square::Square, puzzle};
+use chess_solitaire::{
+    board::Board, enums::Color, game::Game, moves::Move, puzzle, square::Square,
+};
 use eframe::egui::{self, Stroke};
 
 const STARTER_PACK_JSON: &str = include_str!("../assets/puzzles/starter.json");
@@ -55,6 +57,16 @@ impl eframe::App for ChessApp {
                 } else {
                     self.hint = None;
                     self.message = "No winning line from here".to_string();
+                }
+            }
+
+            if ui.button("Next Puzzle").clicked() {
+                if let Some(pack) = &self.puzzle_pack {
+                    let next_index = self.current_puzzle + 1;
+
+                    if next_index < pack.puzzles.len() {
+                        self.load_puzzle(next_index);
+                    }
                 }
             }
         });

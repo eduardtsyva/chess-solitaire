@@ -337,6 +337,6 @@ mod tests {
 
         assert_eq!(pack.version, 1);
         assert_eq!(pack.pack_name, "Starter Pack");
-        assert_eq!(pack.puzzles.len(), 1);
+        assert_eq!(pack.puzzles.len(), 5);
     }
 }

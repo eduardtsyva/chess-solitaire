@@ -13,6 +13,63 @@
         "rows": 8,
         "cols": 8
       }
+    },
+    {
+      "puzzle_id": "starter_002",
+      "difficulty": "easy",
+      "pieces": [
+        "Ke4",
+        "Bf5"
+      ],
+      "board_size": {
+        "rows": 8,
+        "cols": 8
+      }
+    },
+    {
+      "puzzle_id": "starter_003",
+      "difficulty": "medium",
+      "pieces": [
+        "Be2",
+        "rf3",
+        "rg2",
+        "Bh1"
+      ],
+      "board_size": {
+        "rows": 8,
+        "cols": 8
+      }
+    },
+    {
+      "puzzle_id": "starter_004",
+      "difficulty": "medium",
+      "pieces": [
+        "Bd3",
+        "pe3",
+        "Kd2",
+        "qe2",
+        "Qb6"
+      ],
+      "board_size": {
+        "rows": 8,
+        "cols": 8
+      }
+    },
+    {
+      "puzzle_id": "starter_005",
+      "difficulty": "hard",
+      "pieces": [
+        "ne4",
+        "Nf4",
+        "Kg4",
+        "qf5",
+        "nh6",
+        "Nh5"
+      ],
+      "board_size": {
+        "rows": 8,
+        "cols": 8
+      }
     }
   ]
 }

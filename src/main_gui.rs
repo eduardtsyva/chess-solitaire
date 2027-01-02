@@ -143,6 +143,19 @@ impl ChessApp {
     }
 
     fn draw_board(&mut self, ui: &mut egui::Ui) {
+        if let Some(pack) = &self.puzzle_pack {
+            if let Some(puzzle) = pack.puzzles.get(self.current_puzzle) {
+                ui.heading(&puzzle.puzzle_id);
+
+                ui.label(format!(
+                    "Difficulty: {:?}",
+                    puzzle.difficulty
+                ));
+
+                ui.add_space(10.0);
+            }
+        };
+
         let board_size = egui::vec2(SQUARE_SIZE * 8.0, SQUARE_SIZE * 8.0);
 
         let (response, painter) = ui.allocate_painter(board_size, egui::Sense::click());
